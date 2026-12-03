@@ -8,14 +8,39 @@ const PUBLIC = 'public';
 
 await mkdir(`${PUBLIC}/brand`, { recursive: true });
 
-// Header logo: icon + wordmark, trimmed, on a transparent background.
-// 150px tall, so it stays sharp on high-density screens at ~44px.
-const combo = await cutOut(`${BRAND}/Combo.png`, 8);
-await sharp(combo.data, { raw: combo.raw })
-  .extract(combo.box)
-  .resize({ height: 150 })
+// Header logo: the icon (from Combo.png) and the wordmark (from Wordmark.png)
+// side by side, on a transparent background. The wordmark is drawn larger,
+// relative to the icon, than in Combo.png, so it reads better at header size.
+// 150px tall, so it stays sharp on high-density screens.
+const LOGO_HEIGHT = 150;
+// Wordmark height as a share of the icon height (Combo.png has about 0.3).
+const WORDMARK_SCALE = 0.4;
+const iconArt = await cutOut(`${BRAND}/Combo.png`, 2, { left: 0, top: 0, width: 840, height: 1440 });
+const wordArt = await cutOut(`${BRAND}/Wordmark.png`, 2);
+const comboWord = await cutOut(`${BRAND}/Combo.png`, 2, { left: 840, top: 0, width: 1720, height: 1440 });
+console.log(`Wordmark/icon height in Combo.png: ${(comboWord.box.height / iconArt.box.height).toFixed(2)}`);
+
+const iconPng = await sharp(iconArt.data, { raw: iconArt.raw })
+  .extract(iconArt.box)
+  .resize({ height: LOGO_HEIGHT })
+  .png()
+  .toBuffer({ resolveWithObject: true });
+const wordHeight = Math.round(LOGO_HEIGHT * WORDMARK_SCALE);
+const wordPng = await sharp(wordArt.data, { raw: wordArt.raw })
+  .extract(wordArt.box)
+  .resize({ height: wordHeight })
+  .png()
+  .toBuffer({ resolveWithObject: true });
+const gap = Math.round(LOGO_HEIGHT * 0.12);
+const logoWidth = iconPng.info.width + gap + wordPng.info.width;
+await sharp({ create: { width: logoWidth, height: LOGO_HEIGHT, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+  .composite([
+    { input: iconPng.data, left: 0, top: 0 },
+    { input: wordPng.data, left: iconPng.info.width + gap, top: Math.round((LOGO_HEIGHT - wordHeight) / 2) },
+  ])
   .png({ palette: true, compressionLevel: 9 })
   .toFile(`${PUBLIC}/brand/logo.png`);
+console.log(`Header logo: ${logoWidth} x ${LOGO_HEIGHT} (set these in src/components/Logo.astro)`);
 
 // Icon on a transparent square, for favicons.
 const icon = await cutOut(`${BRAND}/Icon.png`, 4);
@@ -52,12 +77,14 @@ await sharp(`${BRAND}/Youtube Banner.png`)
 console.log('Brand assets written to public/ and public/brand/');
 
 /**
- * Loads a logo drawn on white and makes the white transparent. Pixels next to
- * the background are "un-blended" from white, so anti-aliased edges stay smooth
- * on any light background. Returns the pixels and the box around what's visible.
+ * Loads a logo drawn on white (or one region of it) and makes the white
+ * transparent. Pixels next to the background are "un-blended" from white, so
+ * anti-aliased edges stay smooth on any light background. Returns the pixels
+ * and the box around what's visible.
  */
-async function cutOut(file, padding) {
-  const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+async function cutOut(file, padding, region) {
+  const image = region ? sharp(file).extract(region) : sharp(file);
+  const { data, info } = await image.ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const { width: w, height: h } = info;
   const bg = new Uint8Array(w * h);
   for (let i = 0; i < w * h; i++) {

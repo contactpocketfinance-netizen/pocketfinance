@@ -4,7 +4,8 @@
  *
  * - It turns to face the mouse pointer, and the bill lifts out of the pocket
  *   while the pointer is over it.
- * - On touch screens it sways gently, and a tap lifts the bill.
+ * - On touch screens it sways gently. Pressing and holding it brings the bill
+ *   out; letting go puts it back.
  * - With "reduce motion" turned on, it stays still (the bill still lifts).
  *
  * How it's built: flat layers stacked in depth with CSS 3D transforms. From
@@ -137,12 +138,24 @@ const billSlices = [-5, -10, -15, -20];
       start();
     });
 
-    // Touch screens: a tap lifts the bill for a moment.
-    let dropTimer = 0;
-    root.addEventListener('click', () => {
+    // Touch screens: the bill comes out while a finger is held on the logo and
+    // goes back in when it's lifted. (With a mouse, hovering does this.)
+    let pressing = false;
+    const release = () => {
+      pressing = false;
+      root.classList.remove('lifted');
+    };
+    root.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') return;
+      pressing = true;
       root.classList.add('lifted');
-      clearTimeout(dropTimer);
-      dropTimer = window.setTimeout(() => root.classList.remove('lifted'), 1500);
+    });
+    root.addEventListener('pointerup', release);
+    root.addEventListener('pointercancel', release);
+    root.addEventListener('pointerleave', release);
+    // Don't let a long press open the phone's menu (copy, share and so on).
+    root.addEventListener('contextmenu', (e) => {
+      if (pressing) e.preventDefault();
     });
 
     // Only animate while the logo is on screen.
@@ -172,6 +185,10 @@ const billSlices = [-5, -10, -15, -20];
     margin-inline: auto;
     perspective: calc(var(--w) * 3.2);
     perspective-origin: 50% var(--middle);
+    /* A long press shouldn't select the "$" or open the phone's menu. */
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
     -webkit-tap-highlight-color: transparent;
   }
 

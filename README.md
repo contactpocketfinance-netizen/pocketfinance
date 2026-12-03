@@ -31,7 +31,7 @@ Fredoka is served from the site itself (the `@fontsource-variable/fredoka` packa
 
 ### Still to do
 
-- [ ] Set `community.url` in `src/site.config.ts` once there is a community, or leave it empty to show "Soon".
+- [ ] Set `community.url` in `src/site.config.ts` once there is a community. While it's empty, the site doesn't mention one.
 - [ ] Delete `src/content/datasheets/example.yaml` once real sources pages exist. It's a draft, so it never shows on the live site.
 
 ## Adding a sources page for a video
