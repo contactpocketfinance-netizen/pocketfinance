@@ -2,26 +2,28 @@
  * Everything you'd want to change about the site without touching a page:
  * the name, the copy on the home page, the YouTube channel and the links.
  */
+/** The slogan: the home page headline and the browser tab title. */
+const slogan = 'All things finance, in your pocket.';
+
+/** What Pocket Finance is. Shown under the headline, in search results and in link previews. */
+const description =
+  "Here at Pocket Finance we dive deep into what's going on in the financial and political world, and break it down for you.";
+
 export const site = {
   name: 'Pocket Finance',
   url: 'https://pocketfinance.online',
   host: 'Summer',
 
-  /** From the YouTube banner. Used in the browser tab on the home page. */
-  tagline: 'All things finance, in your pocket.',
-
-  /** Used for search results and link previews. */
-  description:
-    'Every day, one big money story explained in plain English: what it means for your mortgage, your rent, your savings and your job. Every number comes with its source.',
+  tagline: slogan,
+  description,
 
   hero: {
     /** Small label above the title, like the pill on the YouTube banner. Leave empty for none. */
     eyebrow: 'New videos every day',
-    title: 'What the news means for your money.',
+    title: slogan,
     // Words in the title to highlight. Leave empty for no highlight.
-    highlight: 'your money.',
-    intro:
-      "Every day, Summer takes one big money story and explains it in plain English: what it does to your mortgage, your rent, your savings and your job. And every number she uses comes with its source, so you can check it yourself.",
+    highlight: 'in your pocket.',
+    intro: `${description} Every number we use comes with its source, so you can check it yourself.`,
   },
 
   youtube: {

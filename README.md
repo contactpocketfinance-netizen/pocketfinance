@@ -13,7 +13,7 @@ Built with [Astro](https://astro.build) and hosted on **Cloudflare Workers** (fr
 
 | To change | Edit |
 | --- | --- |
-| Site name, home page text, YouTube channel, community link, disclaimer | `src/site.config.ts` |
+| Site name, slogan, description, home page text, YouTube channel, community link, disclaimer | `src/site.config.ts` |
 | Colors, fonts, corner rounding, shadows | the tokens at the top of `src/styles/global.css` |
 | Logo, favicons, link-preview image | replace the file in `brand/` (same name), then run `npm run brand` |
 | Home page illustration | `src/components/HeroArt.astro` |
