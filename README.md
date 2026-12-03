@@ -16,7 +16,7 @@ Built with [Astro](https://astro.build) and hosted on **Cloudflare Workers** (fr
 | Site name, slogan, description, home page text, YouTube channel, community link, disclaimer | `src/site.config.ts` |
 | Colors, fonts, corner rounding, shadows | the tokens at the top of `src/styles/global.css` |
 | Logo, favicons, link-preview image | replace the file in `brand/` (same name), then run `npm run brand` |
-| Home page illustration | `src/components/HeroArt.astro` |
+| Home page 3D logo (how it turns, how far the bill lifts) | `src/components/HeroArt.astro` |
 | Claim labels ("Sourced", "Quote", "Our math", "Estimate") | `claimLabels` in `src/site.config.ts` |
 
 ### Brand

@@ -1,126 +1,269 @@
 ---
 /**
- * Home page illustration, drawn in the style of the logo: the shield-shaped
- * green pocket with a black outline and offset shadow, holding a checked-off
- * receipt (the sources) and a chart, with a coin dropping in.
+ * The home page logo as a 3D object, redrawn from brand/Icon.png.
+ *
+ * - It turns to face the mouse pointer, and the bill lifts out of the pocket
+ *   while the pointer is over it.
+ * - On touch screens it sways gently, and a tap lifts the bill.
+ * - With "reduce motion" turned on, it stays still (the bill still lifts).
+ *
+ * How it's built: flat layers stacked in depth with CSS 3D transforms. From
+ * back to front: black slices (the pocket's thickness), the back of the
+ * pocket, the bill (with its own slices), and the front of the pocket. The
+ * shapes use a 400 x 520 box; the black outline is 20 units wide.
  */
-const pocketBack =
-  'M62 198Q62 178 82 178L368 178Q388 178 388 198L388 290Q388 302 377 309L238 384Q225 391 212 384L73 309Q62 302 62 290Z';
-const pocketFront =
-  'M62 206Q225 262 388 206L388 290Q388 302 377 309L238 384Q225 391 212 384L73 309Q62 302 62 290Z';
+const viewBox = '0 -40 400 520';
+// Depths in the same units as the shapes (negative = further back).
+const pocketSlices = Array.from({ length: 12 }, (_, i) => -5 * (i + 1));
+const billSlices = [-5, -10, -15, -20];
 ---
 
-<svg class="hero-art" viewBox="0 0 440 410" role="img" aria-label="A pocket holding a chart and a checked-off receipt">
-  <!-- pocket shadow and back -->
-  <path class="ink" d={pocketBack} transform="translate(13 13)"></path>
-  <path class="back" d={pocketBack}></path>
+<div class="logo3d" data-logo3d aria-hidden="true">
+  <svg class="defs" width="0" height="0" focusable="false">
+    <defs>
+      <path
+        id="pf3d-pocket"
+        d="M60 150H316A30 30 0 0 1 346 180V336Q346 362 323.8 375.5L208.5 445.8Q188 458.3 167.5 445.8L52.2 375.5Q30 362 30 336V180A30 30 0 0 1 60 150Z"
+      ></path>
+      <path
+        id="pf3d-front"
+        d="M56 150.27A30 30 0 0 0 30 180V336Q30 362 52.2 375.5L167.5 445.8Q188 458.3 208.5 445.8L323.8 375.5Q346 362 346 336V180A30 30 0 0 0 320 150.27V188H316Q188 252 60 188H56Z"
+      ></path>
+      <path
+        id="pf3d-front-line"
+        d="M60 150A30 30 0 0 0 30 180V336Q30 362 52.2 375.5L167.5 445.8Q188 458.3 208.5 445.8L323.8 375.5Q346 362 346 336V180A30 30 0 0 0 316 150"
+      ></path>
+      <path id="pf3d-opening" d="M60 188Q188 252 316 188"></path>
+      <rect id="pf3d-bill" x="84" y="29" width="208" height="300" rx="10"></rect>
+    </defs>
+  </svg>
 
-  <!-- receipt with checked lines -->
-  <g transform="rotate(-9 180 140)">
-    <rect class="ink" x="120" y="48" width="136" height="200" rx="12"></rect>
-    <rect class="paper" x="112" y="40" width="136" height="200" rx="12"></rect>
-    <g class="ticks">
-      <path d="M130 74l7 7 12-14"></path>
-      <path d="M130 108l7 7 12-14"></path>
-      <path d="M130 142l7 7 12-14"></path>
-    </g>
-    <g class="text-lines">
-      <path d="M162 74h66"></path>
-      <path d="M162 108h52"></path>
-      <path d="M162 142h62"></path>
-    </g>
-  </g>
+  <div class="obj">
+    {
+      pocketSlices.map((z) => (
+        <svg class="layer" viewBox={viewBox} style={`--z: ${z}`}>
+          <use href="#pf3d-pocket" class="solid" />
+        </svg>
+      ))
+    }
+    <svg class="layer" viewBox={viewBox} style="--z: 0">
+      <use href="#pf3d-pocket" class="green outlined" />
+    </svg>
 
-  <!-- chart card -->
-  <g transform="rotate(8 296 140)">
-    <rect class="ink" x="222" y="64" width="164" height="170" rx="14"></rect>
-    <rect class="card-hl" x="214" y="56" width="164" height="170" rx="14"></rect>
-    <polyline class="chart" points="236,178 268,146 298,160 352,100"></polyline>
-    <polyline class="chart" points="330,100 352,100 352,122"></polyline>
-  </g>
+    <div class="bill">
+      {
+        billSlices.map((z) => (
+          <svg class="layer" viewBox={viewBox} style={`--z: ${z}`}>
+            <use href="#pf3d-bill" class="solid" />
+          </svg>
+        ))
+      }
+      <svg class="layer" viewBox={viewBox} style="--z: 0">
+        <use href="#pf3d-bill" class="paper outlined" />
+        <text class="dollar" transform="translate(188 181) scale(1.2 1)" text-anchor="middle">$</text>
+      </svg>
+    </div>
 
-  <!-- coin -->
-  <g transform="translate(86 112)">
-    <circle class="ink" cx="6" cy="6" r="30"></circle>
-    <circle class="coin" r="30"></circle>
-    <circle class="coin-ring" r="18"></circle>
-  </g>
+    <svg class="layer" viewBox={viewBox} style="--z: 2">
+      <use href="#pf3d-front" class="green" />
+      <use href="#pf3d-front-line" class="line" />
+      <use href="#pf3d-opening" class="line opening" />
+    </svg>
+  </div>
+</div>
 
-  <!-- pocket front -->
-  <path class="front" d={pocketFront}></path>
-</svg>
+<script>
+  // Turn the logo towards the mouse pointer; sway gently when there isn't one.
+  const root = document.querySelector<HTMLElement>('[data-logo3d]');
+  const obj = root?.querySelector<HTMLElement>('.obj');
+
+  if (root && obj) {
+    // Resting angle: shows the thickness at the bottom right, like the logo's shadow.
+    const REST_X = 12;
+    const REST_Y = -15;
+    // How far it turns towards the pointer, in degrees.
+    const TURN_X = 12;
+    const TURN_Y = 20;
+
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    let targetX = REST_X;
+    let targetY = REST_Y;
+    let x = REST_X;
+    let y = REST_Y;
+    let following = false;
+    let onScreen = true;
+    let frame = 0;
+
+    const clamp = (v: number) => Math.max(-1, Math.min(1, v));
+
+    const start = () => {
+      if (!frame && onScreen && !reduceMotion.matches) frame = requestAnimationFrame(tick);
+    };
+
+    function tick(now: number) {
+      if (!following) {
+        const t = now / 1000;
+        targetX = REST_X + Math.sin(t * 0.9) * 4;
+        targetY = REST_Y + Math.sin(t * 0.6) * 9;
+      }
+      x += (targetX - x) * 0.08;
+      y += (targetY - y) * 0.08;
+      obj!.style.transform = `rotateX(${x.toFixed(2)}deg) rotateY(${y.toFixed(2)}deg)`;
+
+      const settled = Math.abs(targetX - x) < 0.02 && Math.abs(targetY - y) < 0.02;
+      frame = onScreen && !(following && settled) ? requestAnimationFrame(tick) : 0;
+    }
+
+    addEventListener(
+      'pointermove',
+      (e) => {
+        if (e.pointerType === 'touch') return;
+        const box = root.getBoundingClientRect();
+        const nx = clamp((e.clientX - (box.left + box.width / 2)) / (innerWidth / 2));
+        const ny = clamp((e.clientY - (box.top + box.height / 2)) / (innerHeight / 2));
+        targetX = REST_X - ny * TURN_X;
+        targetY = REST_Y + nx * TURN_Y;
+        following = true;
+        start();
+      },
+      { passive: true },
+    );
+
+    // Pointer left the window: go back to swaying.
+    document.documentElement.addEventListener('pointerleave', () => {
+      following = false;
+      start();
+    });
+
+    // Touch screens: a tap lifts the bill for a moment.
+    let dropTimer = 0;
+    root.addEventListener('click', () => {
+      root.classList.add('lifted');
+      clearTimeout(dropTimer);
+      dropTimer = window.setTimeout(() => root.classList.remove('lifted'), 1500);
+    });
+
+    // Only animate while the logo is on screen.
+    new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      if (onScreen) start();
+    }).observe(root);
+
+    reduceMotion.addEventListener('change', () => {
+      if (reduceMotion.matches) obj.style.transform = '';
+      else start();
+    });
+  }
+</script>
 
 <style>
-  .hero-art {
-    width: 100%;
-    max-width: 440px;
-    height: auto;
+  .logo3d {
+    /* Width of the logo; everything else scales with it. */
+    --w: min(380px, 34vw);
+    --u: calc(var(--w) / 400);
+    position: relative;
+    width: var(--w);
+    aspect-ratio: 400 / 520;
     margin-inline: auto;
+    perspective: calc(var(--w) * 3.2);
+    -webkit-tap-highlight-color: transparent;
   }
 
-  .ink {
+  @media (max-width: 820px) {
+    .logo3d {
+      --w: min(250px, 64vw);
+    }
+  }
+
+  .defs {
+    position: absolute;
+    overflow: hidden;
+  }
+
+  .obj {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transform-origin: 50% 58% calc(-30 * var(--u));
+    transform: rotateX(12deg) rotateY(-15deg);
+    will-change: transform;
+  }
+
+  .layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    transform: translateZ(calc(var(--z) * var(--u)));
+  }
+
+  /* The bill sits inside the pocket, between its back and front. */
+  .bill {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transform: translateZ(calc(1 * var(--u))) translateY(var(--lift, 0px));
+    transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .logo3d.lifted .bill {
+    --lift: calc(-46 * var(--u));
+  }
+
+  @media (hover: hover) {
+    .logo3d:hover .bill {
+      --lift: calc(-46 * var(--u));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bill {
+      transition: transform 0.2s ease-out;
+    }
+  }
+
+  .solid {
     fill: var(--color-ink);
-  }
-
-  .back,
-  .front,
-  .paper,
-  .card-hl,
-  .coin {
     stroke: var(--color-ink);
+    stroke-width: 20;
     stroke-linejoin: round;
   }
 
-  .back {
-    fill: var(--color-secondary);
-    stroke-width: 7;
-  }
-
-  .front {
+  .green {
     fill: var(--color-primary);
-    stroke-width: 7;
   }
 
   .paper {
-    fill: var(--color-surface);
-    stroke-width: 6;
+    fill: var(--color-neutral);
   }
 
-  .card-hl {
-    fill: var(--color-highlight);
-    stroke-width: 6;
-  }
-
-  .coin {
-    fill: #f6c445;
-    stroke-width: 6;
-  }
-
-  .coin-ring {
-    fill: none;
+  .outlined {
     stroke: var(--color-ink);
-    stroke-width: 4;
-  }
-
-  .ticks path,
-  .chart {
-    fill: none;
-    stroke: var(--color-secondary);
-    stroke-linecap: round;
+    stroke-width: 20;
     stroke-linejoin: round;
   }
 
-  .ticks path {
-    stroke-width: 6;
+  .line {
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-width: 20;
+    stroke-linejoin: round;
   }
 
-  .chart {
-    stroke-width: 8;
-  }
-
-  .text-lines path {
-    stroke: var(--color-soft-line);
-    stroke-width: 8;
+  .opening {
+    stroke-width: 16;
     stroke-linecap: round;
+  }
+
+  .dollar {
+    fill: var(--color-primary);
+    stroke: var(--color-ink);
+    stroke-width: 15;
+    stroke-linejoin: round;
+    paint-order: stroke;
+    font-family: var(--font-display);
+    font-size: 164px;
+    font-weight: 700;
   }
 </style>
