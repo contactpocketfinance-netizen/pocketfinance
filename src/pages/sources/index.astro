@@ -3,9 +3,12 @@ import Base from '../../layouts/Base.astro';
 import VideoGrid from '../../components/VideoGrid.astro';
 import VideoCard from '../../components/VideoCard.astro';
 import { site, youtubeUrl } from '../../site.config';
-import { getDatasheets } from '../../lib/datasheets';
+import { getDatasheets, chaptersOf } from '../../lib/datasheets';
 
-const sheets = await getDatasheets();
+const sheets = (await getDatasheets()).map((sheet) => {
+  const claims = chaptersOf(sheet).reduce((n, c) => n + c.claims.length, 0);
+  return { sheet, note: `${claims} ${claims === 1 ? 'claim' : 'claims'}` };
+});
 ---
 
 <Base
@@ -24,14 +27,15 @@ const sheets = await getDatasheets();
     {
       sheets.length > 0 ? (
         <VideoGrid>
-          {sheets.map((s, i) => (
+          {sheets.map(({ sheet, note }, i) => (
             <VideoCard
-              id={s.data.videoId}
-              title={s.data.title}
-              url={`/sources/${s.id}`}
-              published={s.data.published}
-              sourcesHref={`/sources/${s.id}`}
-              sample={s.data.videoId.startsWith('EXAMPLE')}
+              id={sheet.data.videoId ?? ''}
+              title={sheet.data.title}
+              url={`/sources/${sheet.id}`}
+              published={sheet.data.published}
+              note={note}
+              sourcesHref={`/sources/${sheet.id}`}
+              sample={!sheet.data.videoId}
               eager={i < 3}
             />
           ))}

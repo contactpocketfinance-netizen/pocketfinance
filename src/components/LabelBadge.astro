@@ -25,19 +25,35 @@ const { label } = Astro.props;
     white-space: nowrap;
   }
 
+  /* Brand colours only. Dashed borders mark the less certain kinds of claim. */
   .badge-sourced {
     background: var(--color-highlight);
   }
 
   .badge-quote {
+    background: var(--color-surface);
+  }
+
+  .badge-reported {
     background: var(--color-neutral);
+  }
+
+  .badge-expected {
+    background: var(--color-surface);
+    border-style: dashed;
   }
 
   .badge-calculation {
     background: var(--color-primary);
   }
 
-  .badge-estimate {
-    background: var(--color-surface);
+  .badge-example {
+    background: var(--color-neutral);
+    border-style: dashed;
+  }
+
+  .badge-view {
+    background: var(--color-secondary);
+    color: var(--color-secondary-ink);
   }
 </style>

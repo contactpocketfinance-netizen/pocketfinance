@@ -1,69 +1,84 @@
 ---
+/**
+ * One claim on a sources page: its number (a link to itself), its label, the
+ * claim as the video makes it, what the source says, and the sources.
+ */
 import LabelBadge from './LabelBadge.astro';
 import { renderMarkdown } from '../lib/format';
-import type { ClaimLabel } from '../site.config';
+import type { NumberedClaim } from '../lib/datasheets';
 
 interface Props {
-  number: number;
-  label: ClaimLabel;
-  claim: string;
-  detail?: string;
-  sources: { title: string; url: string }[];
+  claim: NumberedClaim;
 }
 
-const { number, label, claim, detail, sources } = Astro.props;
-const num = String(number).padStart(2, '0');
+const { claim: c } = Astro.props;
+const num = String(c.number).padStart(2, '0');
+const sourcesTitle = c.sourcesTitle ?? (c.sources.length === 1 ? 'Source' : 'Sources');
 ---
 
-<li class="card claim" id={`claim-${number}`}>
-  <div class="top">
-    <a class="num" href={`#claim-${number}`} aria-label={`Claim ${number}`}>{num}</a>
-    <LabelBadge label={label} />
+<li class="claim" id={`claim-${c.number}`}>
+  <a class="num" href={`#claim-${c.number}`} aria-label={`Link to claim ${c.number}`}>{num}</a>
+  <div class="body">
+    <LabelBadge label={c.label} />
+    <p class="said" set:html={renderMarkdown(c.claim, { inline: true })} />
+    {c.detail && <div class="prose detail" set:html={renderMarkdown(c.detail)} />}
+    {
+      (c.sources.length > 0 || c.sourceNote) && (
+        <div class="sources">
+          {c.sources.length > 0 && (
+            <>
+              <p class="sources-title">{sourcesTitle}</p>
+              <ul>
+                {c.sources.map((s) => (
+                  <li>
+                    {'url' in s ? (
+                      <a href={s.url} target="_blank" rel="noopener">
+                        {s.title}
+                      </a>
+                    ) : (
+                      <a href={`#claim-${s.claim}`}>{s.title}</a>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {c.sourceNote && <p class="source-note">{c.sourceNote}</p>}
+        </div>
+      )
+    }
   </div>
-  <p class="said" set:html={renderMarkdown(claim, { inline: true })} />
-  {detail && <div class="prose detail" set:html={renderMarkdown(detail)} />}
-  {
-    sources.length > 0 && (
-      <div class="sources">
-        <p class="sources-title">{sources.length === 1 ? 'Source' : 'Sources'}</p>
-        <ul>
-          {sources.map((s) => (
-            <li>
-              <a href={s.url} target="_blank" rel="noopener">
-                {s.title}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    )
-  }
 </li>
 
 <style>
   .claim {
-    padding: clamp(18px, 3vw, 26px);
-    scroll-margin-top: 24px;
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: 0 14px;
+    padding: 24px clamp(16px, 3vw, 26px);
+    border-top: 2px solid var(--color-soft-line);
+    scroll-margin-top: 16px;
   }
 
+  .claim:first-child {
+    border-top: 0;
+  }
+
+  /* The claim someone followed a link to: a paler green than the chapter headings, with a bar. */
   .claim:target {
-    outline: 3px solid var(--color-secondary);
-    outline-offset: 4px;
-  }
-
-  .top {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 12px;
+    background: #eefaf2;
+    background: color-mix(in srgb, var(--color-highlight) 35%, var(--color-surface));
+    box-shadow: inset 6px 0 0 var(--color-primary);
   }
 
   .num {
-    color: var(--color-muted);
+    padding-top: 1px;
+    color: var(--color-secondary);
     font-family: var(--font-display);
-    font-size: 0.95rem;
-    font-weight: 600;
+    font-size: 1.6rem;
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
+    line-height: 1;
     text-decoration: none;
   }
 
@@ -72,19 +87,21 @@ const num = String(number).padStart(2, '0');
   }
 
   .said {
-    font-size: 1.1rem;
-    font-weight: 700;
-    line-height: 1.45;
+    margin-top: 10px;
+    font-family: var(--font-display);
+    font-size: 1.16rem;
+    font-weight: 600;
+    line-height: 1.4;
   }
 
   .detail {
-    margin-top: 10px;
+    margin-top: 8px;
+    color: var(--color-muted);
   }
 
   .sources {
-    margin-top: 16px;
-    padding-top: 14px;
-    border-top: 2px solid var(--color-soft-line);
+    margin-top: 14px;
+    font-size: 0.95rem;
   }
 
   .sources-title {
@@ -97,7 +114,7 @@ const num = String(number).padStart(2, '0');
   }
 
   .sources ul {
-    margin: 6px 0 0;
+    margin: 4px 0 0;
     padding-left: 1.1em;
   }
 
@@ -109,5 +126,40 @@ const num = String(number).padStart(2, '0');
     color: var(--color-link);
     text-underline-offset: 3px;
     overflow-wrap: anywhere;
+  }
+
+  .source-note {
+    color: var(--color-muted);
+    font-style: italic;
+  }
+
+  /* Phones: the number sits next to the label instead of in its own column. */
+  @media (max-width: 560px) {
+    .claim {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 10px;
+    }
+
+    .body {
+      display: contents;
+    }
+
+    .num {
+      font-size: 1.3rem;
+    }
+
+    .said,
+    .detail,
+    .sources {
+      flex-basis: 100%;
+    }
+  }
+
+  @media print {
+    .claim {
+      break-inside: avoid;
+    }
   }
 </style>

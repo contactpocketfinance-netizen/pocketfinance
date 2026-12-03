@@ -1,38 +1,106 @@
-# Copy this file to make a new sources page, e.g. 2026-12-04-central-banks.yaml
-# (files starting with "_" are ignored). The page appears at
-# pocketfinance.online/sources/<videoId> once it's pushed to GitHub.
+# Copy this file to make a new sources page (files starting with "_" are ignored).
+# The file name is the page's address: central-banks.yaml is at
+# pocketfinance.online/sources/central-banks, so use lowercase words and dashes.
 #
-# Text fields accept simple Markdown: **bold**, *italic*, [links](https://...),
+# Text fields take simple Markdown: **bold**, *italic*, [links](https://...),
 # and a blank line starts a new paragraph.
 
-# The 11 characters after "v=" in the video's YouTube link.
-videoId: XXXXXXXXXXX
 title: "The video's title, exactly as it is on YouTube"
-published: 2026-12-04
-# The day the prices and figures below were last checked.
+
+# Add these two once the video is on YouTube. videoId is the 11 characters after
+# "v=" in the video's link. With it, the page shows the video, and the video's
+# card on the home page gets a "See sources" button.
+# videoId: XXXXXXXXXXX
+# published: 2026-12-04
+
+# The day the figures below were last checked.
 dataAsOf: 2026-12-03
-# true = only visible when running the site locally.
+
+# true = only visible when running the site locally. Delete the line to publish.
 draft: true
 
 # Optional: one or two sentences for Google and link previews.
-summary: >-
-  The sources behind every number in the video.
+# summary: >-
+#   The sources behind every number in the video.
 
-# Optional: anything readers need before the claims, like which day's prices
-# are used or how a term is defined.
-notes: |
-  Prices move every day. Market figures are the closing prices of 2 December 2026.
+# Optional: a dark green box at the top, e.g. when the story is still moving.
+notice: |
+  **This story is still moving.** Anything marked Expected could change.
 
-# Optional: where the data comes from and how figures were worked out.
+# Optional: "How we checked this", where the data comes from and how figures
+# were worked out.
 method: |
-  Interest rates are from each central bank's own website.
+  We went to the original wherever we could.
 
-# Every claim, in the order the video makes it.
-# label is one of: sourced, quote, calculation, estimate
-claims:
-  - label: sourced
-    claim: The claim as the video says it.
-    detail: What the source says, and how it backs up the claim.
-    sources:
-      - title: Publisher, "Article title", 2 December 2026
-        url: https://example.com/article
+  The video rounds numbers so they're easy to follow. The exact figures are below.
+
+# Optional: anything else readers should know, shown under the method.
+# notes: |
+#   Market figures are the closing prices of December 2, 2026.
+
+# The claims, chapter by chapter, in the order the video makes them. They're
+# numbered 1, 2, 3... across the whole page automatically, and the page counts
+# the claims and sources itself.
+#
+# label is one of:
+#   sourced      the fact comes from the source linked under it
+#   quote        someone's exact words, checked against the source
+#   reported     what someone said, as a news outlet reported it or in our own words
+#   expected     a forecast or market expectation at the time; it can change
+#   calculation  a number we worked out from sourced figures; show the working
+#   example      a simplified illustration, not a real figure
+#   view         Summer's reading of the evidence, not a measured fact
+#
+# A video without chapters can leave out "chapters:" and list "claims:" directly.
+chapters:
+  - title: "Intro"
+    claims:
+      # Claim 1
+      - label: sourced
+        claim: >-
+          The claim as the video says it.
+        detail: >-
+          What the source says, with the exact figure and the date, so a reader can
+          check it in a few seconds.
+        sources:
+          - title: "Publisher, December 2, 2026"
+            url: https://example.com/article
+
+      # Claim 2
+      - label: calculation
+        claim: >-
+          A figure we worked out ourselves.
+        detail: >-
+          The working: the figures it starts from, and the result.
+        sources:
+          # A link to another claim on this page, by its number.
+          - title: "Our calculation, using the figures in claim 1"
+            claim: 1
+
+  - title: "Chapter 1: A chapter with nothing to source"
+    note: >-
+      This chapter explains how something works and makes no new factual claims, so
+      there's nothing to source here.
+
+  - title: "Chapter 2: The next chapter"
+    claims:
+      # Claim 3
+      - label: example
+        claim: >-
+          Say you lent someone 1,000 dollars...
+        detail: >-
+          This is a simplified example, not a real figure.
+        # Shown instead of a list of sources.
+        sourceNote: "No source needed: this is an illustration."
+
+      # Claim 4
+      - label: view
+        claim: >-
+          Summer's own reading of the evidence.
+        detail: >-
+          What it's based on.
+        # The heading over the sources, if it isn't "Source" or "Sources".
+        sourcesTitle: "See"
+        sources:
+          - title: "Claims 1 to 2"
+            claim: 1
