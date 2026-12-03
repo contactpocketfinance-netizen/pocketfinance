@@ -1,25 +1,31 @@
 /*
- * Brand tokens. These are placeholders until the Pocket Finance brand colors
- * and fonts are dropped in: change the values here and the whole site follows.
+ * Brand tokens, from brand/README.md: Primary green #2CC75C, Dark green #097429,
+ * Background light gray #E7E7E7, and the Fredoka font. Change a value here and
+ * the whole site follows.
  */
 :root {
-  --color-bg: #f4f6f1;
+  --color-bg: #e7e7e7;
   --color-surface: #ffffff;
-  --color-ink: #13201b;
-  --color-muted: #56635d;
-  --color-line: #13201b;
-  --color-soft-line: #d9ddd4;
-  --color-primary: #0b7a55;
-  --color-primary-hover: #096646;
-  --color-primary-ink: #ffffff;
-  --color-highlight: #d5f2c9;
-  --color-neutral: #e9ebe4;
-  --color-band: #0e2a22;
-  --color-band-ink: #f4f6f1;
+  --color-ink: #111111;
+  --color-muted: #4a4a4a;
+  --color-line: #111111;
+  --color-soft-line: #dcdcdc;
+  --color-primary: #2cc75c;
+  --color-primary-hover: #27b453;
+  --color-primary-ink: #111111;
+  --color-secondary: #097429;
+  --color-secondary-ink: #ffffff;
+  --color-link: #097429;
+  --color-highlight: #c8f1d5;
+  --color-neutral: #e7e7e7;
+  --color-band: #097429;
+  --color-band-ink: #ffffff;
 
+  /* Fredoka for headings, buttons and labels; a plain font for longer reading. */
   --font-body: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-display: var(--font-body);
-  --weight-display: 800;
+  --font-display: 'Fredoka Variable', 'Fredoka', ui-rounded, var(--font-body);
+  --weight-display: 700;
+  --tracking-display: 0;
 
   --radius: 14px;
   --radius-sm: 10px;
@@ -67,7 +73,7 @@ h3 {
   font-family: var(--font-display);
   font-weight: var(--weight-display);
   line-height: 1.1;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--tracking-display);
   margin: 0;
   text-wrap: balance;
 }
@@ -81,7 +87,7 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-primary);
+  outline: 3px solid var(--color-secondary);
   outline-offset: 3px;
 }
 
@@ -122,8 +128,9 @@ a {
   background: var(--color-surface);
   color: var(--color-ink);
   font: inherit;
-  font-weight: 700;
-  font-size: 0.95rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1rem;
   line-height: 1.2;
   text-decoration: none;
   box-shadow: 3px 3px 0 var(--color-line);
@@ -153,6 +160,11 @@ a {
   background: var(--color-primary-hover);
 }
 
+.btn-secondary {
+  background: var(--color-secondary);
+  color: var(--color-secondary-ink);
+}
+
 .btn-sm {
   min-height: 36px;
   padding: 0.4em 0.85em;
@@ -173,13 +185,11 @@ a {
   box-shadow: var(--shadow);
 }
 
-/* Highlighted words in headings */
+/* Highlighted words in headings: green with a black outline, like "Pocket" in the logo */
 .mark {
-  background: var(--color-highlight);
-  border-radius: 6px;
-  padding-inline: 0.08em;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
+  color: var(--color-primary);
+  -webkit-text-stroke: 0.07em var(--color-ink);
+  paint-order: stroke fill;
 }
 
 /* Sections */
@@ -214,7 +224,7 @@ a {
 }
 
 .prose a {
-  color: var(--color-primary);
+  color: var(--color-link);
   text-underline-offset: 3px;
 }
 

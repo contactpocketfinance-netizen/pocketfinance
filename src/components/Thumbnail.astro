@@ -7,9 +7,11 @@ interface Props {
   /** Skip YouTube's image and show the placeholder tile (sample videos in local development). */
   sample?: boolean;
   eager?: boolean;
+  /** Write the title on the placeholder tile. Off where a play button covers the middle. */
+  label?: boolean;
 }
 
-const { id, title, sample = false, eager = false } = Astro.props;
+const { id, title, sample = false, eager = false, label = true } = Astro.props;
 
 // Try the full-size image, then the smaller one every video has; if both fail,
 // the image is removed and the placeholder tile underneath shows instead.
@@ -17,7 +19,7 @@ const fallback = `if(!this.dataset.fb){this.dataset.fb=1;this.src='${thumbnailUr
 ---
 
 <div class="thumb">
-  <div class="placeholder" aria-hidden="true"><span>{title}</span></div>
+  <div class="placeholder" aria-hidden="true">{label && <span>{title}</span>}</div>
   {
     !sample && (
       <img
@@ -61,9 +63,9 @@ const fallback = `if(!this.dataset.fb){this.dataset.fb=1;this.src='${thumbnailUr
     place-items: center;
     padding: 8%;
     background:
-      linear-gradient(160deg, transparent 0 78%, var(--color-highlight) 78% 80%, transparent 80%),
-      linear-gradient(135deg, var(--color-primary), var(--color-band));
-    color: var(--color-primary-ink);
+      linear-gradient(160deg, transparent 0 76%, var(--color-primary) 76% 80%, transparent 80%),
+      var(--color-secondary);
+    color: var(--color-secondary-ink);
     font-family: var(--font-display);
     font-weight: var(--weight-display);
     font-size: clamp(1rem, 2.2vw, 1.4rem);

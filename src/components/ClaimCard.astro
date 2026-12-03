@@ -47,7 +47,7 @@ const num = String(number).padStart(2, '0');
   }
 
   .claim:target {
-    outline: 3px solid var(--color-primary);
+    outline: 3px solid var(--color-secondary);
     outline-offset: 4px;
   }
 
@@ -60,8 +60,9 @@ const num = String(number).padStart(2, '0');
 
   .num {
     color: var(--color-muted);
-    font-size: 0.85rem;
-    font-weight: 700;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
     text-decoration: none;
   }
@@ -88,8 +89,9 @@ const num = String(number).padStart(2, '0');
 
   .sources-title {
     color: var(--color-muted);
-    font-size: 0.75rem;
-    font-weight: 800;
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
@@ -104,7 +106,7 @@ const num = String(number).padStart(2, '0');
   }
 
   .sources a {
-    color: var(--color-primary);
+    color: var(--color-link);
     text-underline-offset: 3px;
     overflow-wrap: anywhere;
   }

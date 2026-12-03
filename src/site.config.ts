@@ -7,11 +7,16 @@ export const site = {
   url: 'https://pocketfinance.online',
   host: 'Summer',
 
+  /** From the YouTube banner. Used in the browser tab on the home page. */
+  tagline: 'All things finance, in your pocket.',
+
   /** Used for search results and link previews. */
   description:
     'Every day, one big money story explained in plain English: what it means for your mortgage, your rent, your savings and your job. Every number comes with its source.',
 
   hero: {
+    /** Small label above the title, like the pill on the YouTube banner. Leave empty for none. */
+    eyebrow: 'New videos every day',
     title: 'What the news means for your money.',
     // Words in the title to highlight. Leave empty for no highlight.
     highlight: 'your money.',
@@ -20,11 +25,9 @@ export const site = {
   },
 
   youtube: {
-    // TODO: confirm the channel's handle.
-    handle: '@PocketFinance',
-    // TODO: add the channel ID (starts with "UC"). It's what the "Latest videos" grid reads.
-    // Find it in YouTube Studio > Settings > Channel > Advanced settings.
-    channelId: '',
+    handle: '@PocketFinanceOfficial',
+    // What the "Latest videos" grid reads (YouTube Studio > Settings > Channel > Advanced settings).
+    channelId: 'UCcd3SnAwP2FgmAnmKzfRRcg',
   },
 
   community: {
