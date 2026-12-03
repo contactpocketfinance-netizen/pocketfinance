@@ -18,7 +18,10 @@ export const site = {
   description,
 
   hero: {
-    /** Small label above the title, like the pill on the YouTube banner. Leave empty for none. */
+    /**
+     * Small label above the title, like the pill on the YouTube banner. On phones it sits
+     * above "Latest videos" instead. Leave empty for none.
+     */
     eyebrow: 'New videos every day',
     title: slogan,
     // Words in the title to highlight. Leave empty for no highlight.
