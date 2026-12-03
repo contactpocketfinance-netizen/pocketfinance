@@ -1,0 +1,223 @@
+/*
+ * Brand tokens. These are placeholders until the Pocket Finance brand colors
+ * and fonts are dropped in: change the values here and the whole site follows.
+ */
+:root {
+  --color-bg: #f4f6f1;
+  --color-surface: #ffffff;
+  --color-ink: #13201b;
+  --color-muted: #56635d;
+  --color-line: #13201b;
+  --color-soft-line: #d9ddd4;
+  --color-primary: #0b7a55;
+  --color-primary-hover: #096646;
+  --color-primary-ink: #ffffff;
+  --color-highlight: #d5f2c9;
+  --color-neutral: #e9ebe4;
+  --color-band: #0e2a22;
+  --color-band-ink: #f4f6f1;
+
+  --font-body: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: var(--font-body);
+  --weight-display: 800;
+
+  --radius: 14px;
+  --radius-sm: 10px;
+  --border: 2px solid var(--color-line);
+  --shadow: 4px 4px 0 var(--color-line);
+  --shadow-hover: 6px 6px 0 var(--color-line);
+
+  --container: 1120px;
+  --gutter: clamp(16px, 4vw, 24px);
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg,
+iframe {
+  display: block;
+  max-width: 100%;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: 0;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.narrow {
+  max-width: 760px;
+}
+
+.muted {
+  color: var(--color-muted);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: 44px;
+  padding: 0.55em 1.15em;
+  border: var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  text-decoration: none;
+  box-shadow: 3px 3px 0 var(--color-line);
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    background-color 0.12s ease;
+}
+
+.btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--color-line);
+}
+
+.btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--color-line);
+}
+
+.btn-primary {
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+}
+
+.btn-primary:hover {
+  background: var(--color-primary-hover);
+}
+
+.btn-sm {
+  min-height: 36px;
+  padding: 0.4em 0.85em;
+  font-size: 0.85rem;
+}
+
+.btn[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: default;
+  pointer-events: none;
+}
+
+/* Cards */
+.card {
+  background: var(--color-surface);
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* Highlighted words in headings */
+.mark {
+  background: var(--color-highlight);
+  border-radius: 6px;
+  padding-inline: 0.08em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* Sections */
+.section {
+  padding-block: clamp(48px, 8vw, 88px);
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.section-head h2 {
+  font-size: clamp(1.75rem, 3.5vw, 2.25rem);
+}
+
+.section-head p {
+  margin-top: 6px;
+}
+
+.section-head .btn {
+  white-space: nowrap;
+}
+
+/* Text written in the datasheet files */
+.prose p + p {
+  margin-top: 0.85em;
+}
+
+.prose a {
+  color: var(--color-primary);
+  text-underline-offset: 3px;
+}
+
+.prose strong {
+  font-weight: 700;
+}

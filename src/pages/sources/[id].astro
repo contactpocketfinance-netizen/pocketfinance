@@ -1,0 +1,179 @@
+---
+import Base from '../../layouts/Base.astro';
+import YouTubeEmbed from '../../components/YouTubeEmbed.astro';
+import ClaimCard from '../../components/ClaimCard.astro';
+import LabelBadge from '../../components/LabelBadge.astro';
+import { site, claimLabels, type ClaimLabel } from '../../site.config';
+import { getDatasheets, type Datasheet } from '../../lib/datasheets';
+import { formatLongDate, renderMarkdown } from '../../lib/format';
+import { thumbnailUrl, watchUrl } from '../../lib/youtube';
+
+export async function getStaticPaths() {
+  const sheets = await getDatasheets();
+  return sheets.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+interface Props {
+  entry: Datasheet;
+}
+
+const { entry } = Astro.props;
+const d = entry.data;
+const videoUrl = watchUrl(d.videoId);
+const sample = d.videoId.startsWith('EXAMPLE');
+const labelsUsed = (Object.keys(claimLabels) as ClaimLabel[]).filter((l) => d.claims.some((c) => c.label === l));
+const claimCount = `${d.claims.length} ${d.claims.length === 1 ? 'claim' : 'claims'}`;
+---
+
+<Base
+  title={`Sources: ${d.title}`}
+  description={d.summary ?? `Every claim in the ${site.name} video "${d.title}", with the source it comes from.`}
+  image={sample ? undefined : thumbnailUrl(d.videoId)}
+  type="article"
+>
+  <article class="container narrow sheet">
+    {d.draft && <p class="draft">Draft: only visible while running the site locally.</p>}
+
+    <YouTubeEmbed id={d.videoId} title={d.title} sample={sample} />
+
+    <header class="head">
+      <h1>{d.title}</h1>
+      <p class="meta muted">
+        Sources for the {site.name} video · {claimCount} · Figures checked on{' '}
+        <time datetime={d.dataAsOf.toISOString().slice(0, 10)}>{formatLongDate(d.dataAsOf)}</time>
+      </p>
+      <div class="actions">
+        <a href={videoUrl} class="btn btn-primary" target="_blank" rel="noopener">Watch on YouTube</a>
+        <a href="/sources" class="btn">All sources</a>
+      </div>
+    </header>
+
+    <section class="card box" aria-labelledby="about-title">
+      <h2 id="about-title">How to read this page</h2>
+      <div class="prose">
+        <p>
+          Below is every claim the video makes, in the order {site.host} makes it, with the source behind it. If you
+          spot a mistake, leave a comment on <a href={videoUrl} target="_blank" rel="noopener">the video</a> and we'll
+          correct this page.
+        </p>
+      </div>
+      {d.notes && <div class="prose notes" set:html={renderMarkdown(d.notes)} />}
+    </section>
+
+    {
+      d.method && (
+        <section class="card box" aria-labelledby="method-title">
+          <h2 id="method-title">Method</h2>
+          <div class="prose" set:html={renderMarkdown(d.method)} />
+        </section>
+      )
+    }
+
+    <section class="card box" aria-labelledby="labels-title">
+      <h2 id="labels-title">Labels</h2>
+      <dl class="labels">
+        {
+          labelsUsed.map((l) => (
+            <div>
+              <dt>
+                <LabelBadge label={l} />
+              </dt>
+              <dd>{claimLabels[l].meaning}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <h2 class="claims-title">Claims and sources</h2>
+    <ol class="claims" role="list">
+      {
+        d.claims.map((c, i) => (
+          <ClaimCard number={i + 1} label={c.label} claim={c.claim} detail={c.detail} sources={c.sources} />
+        ))
+      }
+    </ol>
+  </article>
+</Base>
+
+<style>
+  .sheet {
+    padding-block: clamp(24px, 5vw, 56px) clamp(40px, 6vw, 72px);
+  }
+
+  .draft {
+    margin-bottom: 20px;
+    padding: 10px 14px;
+    border: 2px dashed var(--color-muted);
+    border-radius: var(--radius-sm);
+    color: var(--color-muted);
+    font-size: 0.9rem;
+  }
+
+  .head {
+    margin-top: 28px;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 4.6vw, 2.9rem);
+    letter-spacing: -0.03em;
+  }
+
+  .meta {
+    margin-top: 14px;
+    font-size: 0.98rem;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .box {
+    margin-top: 24px;
+    padding: clamp(18px, 3vw, 26px);
+  }
+
+  .box h2 {
+    margin-bottom: 10px;
+    font-size: 1.25rem;
+  }
+
+  .notes {
+    margin-top: 0.85em;
+  }
+
+  .labels {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+  }
+
+  .labels div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+  }
+
+  .labels dd {
+    margin: 0;
+  }
+
+  .claims-title {
+    margin-top: 48px;
+    padding-bottom: 12px;
+    border-bottom: 3px solid var(--color-line);
+    font-size: clamp(1.5rem, 3vw, 1.9rem);
+  }
+
+  .claims {
+    display: grid;
+    gap: 22px;
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>

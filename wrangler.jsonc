@@ -1,0 +1,9 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The Worker's name in the Cloudflare dashboard.
+  "name": "pocketfinance",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // The Astro adapter fills in the entry point and the static assets binding at build time.
+  "observability": { "enabled": true }
+}

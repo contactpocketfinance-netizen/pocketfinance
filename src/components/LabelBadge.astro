@@ -1,0 +1,43 @@
+---
+import { claimLabels, type ClaimLabel } from '../site.config';
+
+interface Props {
+  label: ClaimLabel;
+}
+
+const { label } = Astro.props;
+---
+
+<span class={`badge badge-${label}`}>{claimLabels[label].name}</span>
+
+<style>
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border: 2px solid var(--color-line);
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .badge-sourced {
+    background: var(--color-highlight);
+  }
+
+  .badge-quote {
+    background: var(--color-neutral);
+  }
+
+  .badge-calculation {
+    background: var(--color-primary);
+    color: var(--color-primary-ink);
+  }
+
+  .badge-estimate {
+    background: var(--color-surface);
+  }
+</style>

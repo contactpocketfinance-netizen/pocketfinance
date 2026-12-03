@@ -1,0 +1,75 @@
+---
+import { thumbnailUrl } from '../lib/youtube';
+
+interface Props {
+  id: string;
+  title: string;
+  /** Skip YouTube's image and show the placeholder tile (sample videos in local development). */
+  sample?: boolean;
+  eager?: boolean;
+}
+
+const { id, title, sample = false, eager = false } = Astro.props;
+
+// Try the full-size image, then the smaller one every video has; if both fail,
+// the image is removed and the placeholder tile underneath shows instead.
+const fallback = `if(!this.dataset.fb){this.dataset.fb=1;this.src='${thumbnailUrl(id, 'hqdefault')}'}else{this.remove()}`;
+---
+
+<div class="thumb">
+  <div class="placeholder" aria-hidden="true"><span>{title}</span></div>
+  {
+    !sample && (
+      <img
+        src={thumbnailUrl(id)}
+        alt=""
+        width="1280"
+        height="720"
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        onerror={fallback}
+      />
+    )
+  }
+</div>
+
+<style>
+  .thumb {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border: var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    background: var(--color-neutral);
+  }
+
+  img,
+  .placeholder {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  img {
+    object-fit: cover;
+  }
+
+  .placeholder {
+    display: grid;
+    place-items: center;
+    padding: 8%;
+    background:
+      linear-gradient(160deg, transparent 0 78%, var(--color-highlight) 78% 80%, transparent 80%),
+      linear-gradient(135deg, var(--color-primary), var(--color-band));
+    color: var(--color-primary-ink);
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    font-size: clamp(1rem, 2.2vw, 1.4rem);
+    line-height: 1.15;
+    text-align: center;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+</style>

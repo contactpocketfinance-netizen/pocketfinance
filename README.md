@@ -1,0 +1,85 @@
+# Pocket Finance website
+
+The site for the Pocket Finance YouTube channel, at **pocketfinance.online**.
+
+- **Home page:** what the channel is, and the latest videos (read from YouTube automatically).
+- **Sources** (`/sources`): one page per video listing every claim it makes, in order, with a label and the source behind it.
+
+Built with [Astro](https://astro.build) and hosted on **Cloudflare Workers** (free plan). Every push to the `main` branch on GitHub goes live automatically within a couple of minutes.
+
+---
+
+## Common changes
+
+| To change | Edit |
+| --- | --- |
+| Site name, home page text, YouTube channel, community link, disclaimer | `src/site.config.ts` |
+| Colors, fonts, corner rounding, shadows | the tokens at the top of `src/styles/global.css` |
+| Logo | `src/components/Logo.astro` (placeholder for now) and `public/favicon.svg` |
+| Home page illustration | `src/components/HeroArt.astro` (placeholder for now) |
+| Claim labels ("Sourced", "Quote", "Our math", "Estimate") | `claimLabels` in `src/site.config.ts` |
+
+### Before launch
+
+- [ ] Set `youtube.handle` and `youtube.channelId` in `src/site.config.ts`. The channel ID starts with `UC`; find it in YouTube Studio → Settings → Channel → Advanced settings. Without it the home page shows a "Watch on YouTube" button instead of the video grid.
+- [ ] Swap in the brand logo, colors and fonts (raw files go in `brand/`).
+- [ ] Set `community.url` once there is a community, or leave it empty to show "Soon".
+- [ ] Delete `src/content/datasheets/example.yaml` once real sources pages exist. It's a draft, so it never shows on the live site.
+
+## Adding a sources page for a video
+
+1. Copy `src/content/datasheets/_template.yaml` to a new file in the same folder, e.g. `2026-12-04-central-banks.yaml`.
+2. Fill it in. `videoId` is the 11 characters after `v=` in the YouTube link. List the claims in the order the video makes them. Each claim gets a `label`:
+   - `sourced`: the source states it directly.
+   - `quote`: the words match the original, word for word.
+   - `calculation`: we worked the figure out from the data linked (shown as "Our math").
+   - `estimate`: Summer's own estimate, next to the figure it's based on.
+3. Set `draft: false` and push to `main`. The page goes live at `pocketfinance.online/sources/<videoId>`, and the video's card on the home page gets a "See sources" button.
+
+Text fields take simple Markdown: `**bold**`, `*italic*`, `[link text](https://...)`, and a blank line for a new paragraph. If something is wrong, the build stops with a message naming the file and the field, and the live site stays as it was.
+
+## How "Latest videos" works
+
+The home page reads the channel's public YouTube feed (no API key needed): the newest long-form uploads, without Shorts. Cloudflare keeps a copy for about 15 minutes, so a new upload appears on the site within about a quarter of an hour, with no rebuild. If YouTube's feed is down, the page shows a "Watch on YouTube" button instead of the grid.
+
+## Running it on your computer
+
+Needs Node.js 22.23.4 or newer.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Then open http://localhost:4321. Locally the home page shows sample videos until the channel ID is set, and draft sources pages are visible.
+
+`npm run preview` builds the real site and runs it in Cloudflare's local runtime, exactly as it runs live.
+
+---
+
+## Going live (one-time setup)
+
+### 1. Move the domain's DNS to Cloudflare
+
+The domain stays registered at Namecheap; only its DNS moves to Cloudflare.
+
+1. In the Cloudflare dashboard, choose **Add a domain**, enter `pocketfinance.online` and pick the **Free** plan.
+2. Cloudflare imports the existing DNS records. Delete any `A`, `AAAA` or `CNAME` records for `pocketfinance.online` and `www` (those are Namecheap's parking page, and they would block the site later). Keep any `MX` and `TXT` records if you use email on the domain.
+3. Copy the two nameservers Cloudflare shows (like `xxx.ns.cloudflare.com`).
+4. In Namecheap, go to **Domain List → Manage** next to `pocketfinance.online`. Under **Nameservers**, choose **Custom DNS**, paste both nameservers and save. If DNSSEC is on at Namecheap, turn it off first.
+5. Wait for Cloudflare's email saying the domain is active. It's usually under an hour, and can take up to a day.
+
+### 2. Connect the GitHub repo
+
+1. In Cloudflare, go to **Workers & Pages → Create → Import a repository**, connect GitHub and pick this repository.
+2. Keep the project name `pocketfinance` (it must match `name` in `wrangler.jsonc`).
+3. Build command: `npm run build`. Deploy command: `npx wrangler deploy`. Leave the root directory as `/`.
+4. Deploy. The site is now live on a `*.workers.dev` address, and every push to `main` redeploys it.
+
+### 3. Point the domain at the site
+
+1. Open the Worker, then **Settings → Domains & Routes → Add → Custom domain**, and add `pocketfinance.online`. Repeat for `www.pocketfinance.online`.
+2. Optional but recommended: under the domain's **Rules → Redirect Rules**, use the "Redirect from WWW to root" template so everyone lands on `pocketfinance.online`.

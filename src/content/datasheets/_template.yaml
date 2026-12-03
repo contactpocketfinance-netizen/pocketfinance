@@ -1,0 +1,38 @@
+# Copy this file to make a new sources page, e.g. 2026-12-04-central-banks.yaml
+# (files starting with "_" are ignored). The page appears at
+# pocketfinance.online/sources/<videoId> once it's pushed to GitHub.
+#
+# Text fields accept simple Markdown: **bold**, *italic*, [links](https://...),
+# and a blank line starts a new paragraph.
+
+# The 11 characters after "v=" in the video's YouTube link.
+videoId: XXXXXXXXXXX
+title: "The video's title, exactly as it is on YouTube"
+published: 2026-12-04
+# The day the prices and figures below were last checked.
+dataAsOf: 2026-12-03
+# true = only visible when running the site locally.
+draft: true
+
+# Optional: one or two sentences for Google and link previews.
+summary: >-
+  The sources behind every number in the video.
+
+# Optional: anything readers need before the claims, like which day's prices
+# are used or how a term is defined.
+notes: |
+  Prices move every day. Market figures are the closing prices of 2 December 2026.
+
+# Optional: where the data comes from and how figures were worked out.
+method: |
+  Interest rates are from each central bank's own website.
+
+# Every claim, in the order the video makes it.
+# label is one of: sourced, quote, calculation, estimate
+claims:
+  - label: sourced
+    claim: The claim as the video says it.
+    detail: What the source says, and how it backs up the claim.
+    sources:
+      - title: Publisher, "Article title", 2 December 2026
+        url: https://example.com/article

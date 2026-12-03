@@ -1,0 +1,124 @@
+---
+/**
+ * Placeholder illustration for the home page: a pocket holding a checked-off
+ * receipt (the sources) and a chart. Swap it for the brand banner or a photo
+ * when they're ready.
+ */
+---
+
+<svg class="hero-art" viewBox="0 0 440 400" role="img" aria-label="A pocket holding a chart and a checked-off receipt">
+  <!-- coin -->
+  <g transform="translate(78 92)">
+    <circle class="shadow" cx="6" cy="6" r="30"></circle>
+    <circle class="coin" r="30"></circle>
+    <circle class="coin-ring" r="18"></circle>
+  </g>
+
+  <!-- receipt with checked lines -->
+  <g transform="rotate(-9 180 130)">
+    <rect class="shadow" x="118" y="38" width="140" height="200" rx="12"></rect>
+    <rect class="paper" x="110" y="30" width="140" height="200" rx="12"></rect>
+    <g class="ticks">
+      <path d="M128 62l7 7 12-14"></path>
+      <path d="M128 96l7 7 12-14"></path>
+      <path d="M128 130l7 7 12-14"></path>
+    </g>
+    <g class="text-lines">
+      <path d="M160 62h70"></path>
+      <path d="M160 96h56"></path>
+      <path d="M160 130h66"></path>
+    </g>
+  </g>
+
+  <!-- chart card -->
+  <g transform="rotate(8 290 130)">
+    <rect class="shadow" x="218" y="56" width="170" height="160" rx="14"></rect>
+    <rect class="card-hl" x="210" y="48" width="170" height="160" rx="14"></rect>
+    <polyline class="chart" points="232,168 266,136 296,150 350,88"></polyline>
+    <polyline class="chart" points="330,88 350,88 350,108"></polyline>
+  </g>
+
+  <!-- pocket -->
+  <path
+    class="shadow"
+    d="M64 178h320v104c0 52-42 94-94 94h-132c-52 0-94-42-94-94z"></path>
+  <path class="pocket" d="M56 170h320v104c0 52-42 94-94 94h-132c-52 0-94-42-94-94z"></path>
+  <path class="stitch" d="M76 222h280v50c0 40-32 74-74 74h-132c-42 0-74-34-74-74z"></path>
+  <path class="seam" d="M56 206h320"></path>
+</svg>
+
+<style>
+  .hero-art {
+    width: 100%;
+    max-width: 440px;
+    height: auto;
+    margin-inline: auto;
+  }
+
+  .shadow {
+    fill: var(--color-ink);
+  }
+
+  .paper,
+  .card-hl,
+  .pocket,
+  .coin {
+    stroke: var(--color-ink);
+    stroke-width: 6;
+    stroke-linejoin: round;
+  }
+
+  .paper {
+    fill: var(--color-surface);
+  }
+
+  .card-hl {
+    fill: var(--color-highlight);
+  }
+
+  .pocket {
+    fill: var(--color-primary);
+  }
+
+  .coin {
+    fill: #f2c94c;
+  }
+
+  .coin-ring {
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-width: 4;
+  }
+
+  .ticks path,
+  .chart {
+    fill: none;
+    stroke: var(--color-primary);
+    stroke-width: 8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .ticks path {
+    stroke-width: 6;
+  }
+
+  .text-lines path {
+    stroke: var(--color-soft-line);
+    stroke-width: 8;
+    stroke-linecap: round;
+  }
+
+  .stitch {
+    fill: none;
+    stroke: var(--color-primary-ink);
+    stroke-width: 3;
+    stroke-dasharray: 10 9;
+    opacity: 0.75;
+  }
+
+  .seam {
+    stroke: var(--color-ink);
+    stroke-width: 6;
+  }
+</style>

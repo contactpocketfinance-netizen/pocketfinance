@@ -1,0 +1,48 @@
+---
+import { site } from '../site.config';
+---
+
+{
+  site.community.url && (
+    <section class="container section-tight" aria-labelledby="community-title">
+      <div class="band">
+        <div>
+          <h2 id="community-title">{site.community.title}</h2>
+          <p>{site.community.text}</p>
+        </div>
+        <a href={site.community.url} class="btn btn-primary" target="_blank" rel="noopener">
+          Join now
+        </a>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .section-tight {
+    padding-bottom: clamp(32px, 6vw, 64px);
+  }
+
+  .band {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px 32px;
+    padding: clamp(24px, 5vw, 44px);
+    border: var(--border);
+    border-radius: var(--radius);
+    background: var(--color-band);
+    color: var(--color-band-ink);
+    box-shadow: var(--shadow);
+  }
+
+  h2 {
+    font-size: clamp(1.6rem, 3.5vw, 2.1rem);
+  }
+
+  p {
+    margin-top: 8px;
+    opacity: 0.85;
+  }
+</style>

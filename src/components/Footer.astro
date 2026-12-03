@@ -1,0 +1,56 @@
+---
+import { site, youtubeUrl } from '../site.config';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="row">
+      <p>© {year} {site.name}</p>
+      <nav aria-label="Footer">
+        <a href="/sources">Sources</a>
+        <a href={youtubeUrl} target="_blank" rel="noopener">YouTube</a>
+        {site.community.url && <a href={site.community.url} target="_blank" rel="noopener">Community</a>}
+      </nav>
+    </div>
+    <p class="disclaimer">{site.disclaimer}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-block: 40px 48px;
+    color: var(--color-muted);
+    font-size: 0.9rem;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+  }
+
+  nav {
+    display: flex;
+    gap: 20px;
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--color-ink);
+    text-decoration: underline;
+  }
+
+  .disclaimer {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-soft-line);
+    font-size: 0.82rem;
+  }
+</style>

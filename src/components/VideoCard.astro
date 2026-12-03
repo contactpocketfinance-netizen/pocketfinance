@@ -1,0 +1,91 @@
+---
+import Thumbnail from './Thumbnail.astro';
+import { formatShortDate, formatViews } from '../lib/format';
+
+interface Props {
+  id: string;
+  title: string;
+  /** Where the thumbnail and title go: the YouTube video, or a page on this site. */
+  url: string;
+  published: Date;
+  views?: number;
+  /** Link to the video's sources page, if it has one. */
+  sourcesHref?: string;
+  sample?: boolean;
+  eager?: boolean;
+}
+
+const { id, title, url, published, views, sourcesHref, sample, eager } = Astro.props;
+const external = /^https?:/.test(url);
+const linkAttrs = external ? { target: '_blank', rel: 'noopener' } : {};
+const linkLabel = external ? `Watch "${title}" on YouTube` : `Sources for "${title}"`;
+---
+
+<li class="video">
+  <a href={url} class="thumb-link" aria-label={linkLabel} {...linkAttrs}>
+    <Thumbnail id={id} title={title} sample={sample} eager={eager} />
+  </a>
+  <div class="body">
+    <h3><a href={url} {...linkAttrs}>{title}</a></h3>
+    <p class="meta muted">
+      {views !== undefined && <>{formatViews(views)} views · </>}
+      <time datetime={published.toISOString()}>{formatShortDate(published)}</time>
+    </p>
+    {
+      sourcesHref && (
+        <a href={sourcesHref} class="btn btn-sm sources">
+          See sources<span class="visually-hidden"> for {title}</span>
+        </a>
+      )
+    }
+  </div>
+</li>
+
+<style>
+  .video {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .thumb-link {
+    display: block;
+    border-radius: var(--radius);
+    transition: transform 0.15s ease;
+  }
+
+  .thumb-link:hover {
+    transform: translate(-2px, -2px);
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  h3 {
+    font-family: var(--font-body);
+    font-size: 1.02rem;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: 0;
+  }
+
+  h3 a {
+    text-decoration: none;
+  }
+
+  h3 a:hover {
+    text-decoration: underline;
+  }
+
+  .meta {
+    font-size: 0.88rem;
+  }
+
+  .sources {
+    margin-top: 10px;
+  }
+</style>

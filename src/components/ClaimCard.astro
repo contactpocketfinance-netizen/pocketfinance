@@ -1,0 +1,111 @@
+---
+import LabelBadge from './LabelBadge.astro';
+import { renderMarkdown } from '../lib/format';
+import type { ClaimLabel } from '../site.config';
+
+interface Props {
+  number: number;
+  label: ClaimLabel;
+  claim: string;
+  detail?: string;
+  sources: { title: string; url: string }[];
+}
+
+const { number, label, claim, detail, sources } = Astro.props;
+const num = String(number).padStart(2, '0');
+---
+
+<li class="card claim" id={`claim-${number}`}>
+  <div class="top">
+    <a class="num" href={`#claim-${number}`} aria-label={`Claim ${number}`}>{num}</a>
+    <LabelBadge label={label} />
+  </div>
+  <p class="said" set:html={renderMarkdown(claim, { inline: true })} />
+  {detail && <div class="prose detail" set:html={renderMarkdown(detail)} />}
+  {
+    sources.length > 0 && (
+      <div class="sources">
+        <p class="sources-title">{sources.length === 1 ? 'Source' : 'Sources'}</p>
+        <ul>
+          {sources.map((s) => (
+            <li>
+              <a href={s.url} target="_blank" rel="noopener">
+                {s.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+</li>
+
+<style>
+  .claim {
+    padding: clamp(18px, 3vw, 26px);
+    scroll-margin-top: 24px;
+  }
+
+  .claim:target {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 4px;
+  }
+
+  .top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .num {
+    color: var(--color-muted);
+    font-size: 0.85rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+  }
+
+  .num:hover {
+    text-decoration: underline;
+  }
+
+  .said {
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+
+  .detail {
+    margin-top: 10px;
+  }
+
+  .sources {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 2px solid var(--color-soft-line);
+  }
+
+  .sources-title {
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .sources ul {
+    margin: 6px 0 0;
+    padding-left: 1.1em;
+  }
+
+  .sources li + li {
+    margin-top: 4px;
+  }
+
+  .sources a {
+    color: var(--color-primary);
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+  }
+</style>

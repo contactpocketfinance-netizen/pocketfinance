@@ -1,0 +1,76 @@
+---
+import Base from '../../layouts/Base.astro';
+import VideoGrid from '../../components/VideoGrid.astro';
+import VideoCard from '../../components/VideoCard.astro';
+import { site, youtubeUrl } from '../../site.config';
+import { getDatasheets } from '../../lib/datasheets';
+
+const sheets = await getDatasheets();
+---
+
+<Base
+  title="Sources"
+  description={`Every claim in every ${site.name} video, in the order it's made, with the source it comes from.`}
+>
+  <section class="container section">
+    <header class="page-head">
+      <h1>Sources</h1>
+      <p class="muted">
+        Every claim in every video, in the order {site.host} makes it, with the source it comes from. Pick a
+        video to check its numbers.
+      </p>
+    </header>
+
+    {
+      sheets.length > 0 ? (
+        <VideoGrid>
+          {sheets.map((s, i) => (
+            <VideoCard
+              id={s.data.videoId}
+              title={s.data.title}
+              url={`/sources/${s.id}`}
+              published={s.data.published}
+              sourcesHref={`/sources/${s.id}`}
+              sample={s.data.videoId.startsWith('EXAMPLE')}
+              eager={i < 3}
+            />
+          ))}
+        </VideoGrid>
+      ) : (
+        <div class="card empty">
+          <p>The first sources pages arrive with the first videos.</p>
+          <a href={youtubeUrl} class="btn btn-primary" target="_blank" rel="noopener">
+            Watch on YouTube
+          </a>
+        </div>
+      )
+    }
+  </section>
+</Base>
+
+<style>
+  .page-head {
+    max-width: 680px;
+    margin-bottom: 40px;
+  }
+
+  h1 {
+    font-size: clamp(2.4rem, 5.5vw, 3.6rem);
+    letter-spacing: -0.03em;
+  }
+
+  .page-head p {
+    margin-top: 14px;
+    font-size: 1.12rem;
+  }
+
+  .empty {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 28px;
+    font-weight: 700;
+  }
+</style>
