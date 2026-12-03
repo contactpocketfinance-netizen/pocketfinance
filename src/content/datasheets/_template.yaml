@@ -1,6 +1,6 @@
-# Copy this file to make a new sources page (files starting with "_" are ignored).
+# Copy this file to make a new receipts page (files starting with "_" are ignored).
 # The file name is the page's address: central-banks.yaml is at
-# pocketfinance.online/sources/central-banks, so use lowercase words and dashes.
+# pocketfinance.online/receipts/central-banks, so use lowercase words and dashes.
 #
 # Text fields take simple Markdown: **bold**, *italic*, [links](https://...),
 # and a blank line starts a new paragraph.
@@ -9,7 +9,7 @@ title: "The video's title, exactly as it is on YouTube"
 
 # Add these two once the video is on YouTube. videoId is the 11 characters after
 # "v=" in the video's link. With it, the page shows the video, and the video's
-# card on the home page gets a "See sources" button.
+# card on the home page gets a "See receipts" button.
 # videoId: XXXXXXXXXXX
 # published: 2026-12-04
 

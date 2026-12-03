@@ -32,9 +32,9 @@ const chapter = z.object({
 });
 
 /**
- * One sources page ("datasheet") per video, written as a YAML file in
+ * One receipts page ("datasheet") per video, written as a YAML file in
  * src/content/datasheets/. See _template.yaml in that folder for the format.
- * Files starting with "_" are ignored. A page lives at /sources/<file name>.
+ * Files starting with "_" are ignored. A page lives at /receipts/<file name>.
  */
 const datasheets = defineCollection({
   loader: glob({ pattern: '**/[^_]*.{yaml,yml}', base: './src/content/datasheets' }),

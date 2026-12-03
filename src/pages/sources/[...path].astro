@@ -1,0 +1,12 @@
+---
+/**
+ * The receipts pages used to live at /sources. Old links keep working: they're
+ * sent on to the same page under /receipts.
+ */
+export const prerender = false;
+
+const { path } = Astro.params;
+// Page addresses are lowercase words and dashes. Anything else goes to the list of receipts.
+const target = path && /^[a-z0-9-]+$/.test(path) ? `/receipts/${path}` : '/receipts';
+return Astro.redirect(target, 301);
+---

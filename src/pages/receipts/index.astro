@@ -12,14 +12,14 @@ const sheets = (await getDatasheets()).map((sheet) => {
 ---
 
 <Base
-  title="Sources"
-  description={`Every claim in every ${site.name} video, in the order it's made, with the source it comes from.`}
+  title="Receipts"
+  description={`The receipts for every ${site.name} video: each claim, in order, with the source behind it.`}
 >
   <section class="container section">
     <header class="page-head">
-      <h1>Sources</h1>
+      <h1>Receipts</h1>
       <p class="muted">
-        Every claim in every video, in the order {site.host} makes it, with the source it comes from. Pick a
+        The receipts for every video: each claim {site.host} makes, in order, with the source behind it. Pick a
         video to check its numbers.
       </p>
     </header>
@@ -31,10 +31,10 @@ const sheets = (await getDatasheets()).map((sheet) => {
             <VideoCard
               id={sheet.data.videoId ?? ''}
               title={sheet.data.title}
-              url={`/sources/${sheet.id}`}
+              url={`/receipts/${sheet.id}`}
               published={sheet.data.published}
               note={note}
-              sourcesHref={`/sources/${sheet.id}`}
+              sourcesHref={`/receipts/${sheet.id}`}
               sample={!sheet.data.videoId}
               eager={i < 3}
             />
@@ -42,7 +42,7 @@ const sheets = (await getDatasheets()).map((sheet) => {
         </VideoGrid>
       ) : (
         <div class="card empty">
-          <p>The first sources pages arrive with the first videos.</p>
+          <p>The first receipts arrive with the first videos.</p>
           <a href={youtubeUrl} class="btn btn-primary" target="_blank" rel="noopener">
             Watch on YouTube
           </a>

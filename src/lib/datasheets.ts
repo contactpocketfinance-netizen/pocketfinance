@@ -4,25 +4,25 @@ export type Datasheet = CollectionEntry<'datasheets'>;
 export type Claim = NonNullable<Datasheet['data']['claims']>[number];
 export type NumberedClaim = Claim & { number: number };
 
-/** A chapter of a sources page, with its claims numbered across the whole page. */
+/** A chapter of a receipts page, with its claims numbered across the whole page. */
 export interface Chapter {
   title?: string;
   note?: string;
   claims: NumberedClaim[];
 }
 
-/** Every sources page that should be on the site, newest first. Drafts only show locally. */
+/** Every receipts page that should be on the site, newest first. Drafts only show locally. */
 export async function getDatasheets(): Promise<Datasheet[]> {
   const all = await getCollection('datasheets', ({ data }) => import.meta.env.DEV || !data.draft);
   const date = (d: Datasheet) => (d.data.published ?? d.data.dataAsOf).getTime();
   return all.sort((a, b) => date(b) - date(a));
 }
 
-/** The address of each video's sources page, by YouTube video ID, for the "See sources" buttons. */
+/** The address of each video's receipts page, by YouTube video ID, for the "See receipts" buttons. */
 export async function getSourcesPages(): Promise<Map<string, string>> {
   const pages = new Map<string, string>();
   for (const d of await getDatasheets()) {
-    if (d.data.videoId) pages.set(d.data.videoId, `/sources/${d.id}`);
+    if (d.data.videoId) pages.set(d.data.videoId, `/receipts/${d.id}`);
   }
   return pages;
 }
