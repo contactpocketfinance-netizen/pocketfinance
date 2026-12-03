@@ -47,7 +47,6 @@ function range({ claims }: Chapter): string {
     {d.draft && <p class="draft">Draft: only visible while running the site locally.</p>}
 
     <header class="head">
-      <p class="eyebrow">Sources for the {site.name} video</p>
       <h1>{d.title}</h1>
       <p class="lede">
         Every claim {site.host} makes in the video, in the order she makes it, with the source behind it.
@@ -80,7 +79,7 @@ function range({ claims }: Chapter): string {
       )
     }
 
-    {d.notice && <div class="notice prose" set:html={renderMarkdown(d.notice)} />}
+    {d.notice && <div class="card box prose" set:html={renderMarkdown(d.notice)} />}
 
     {
       (d.method || d.notes) && (
@@ -215,28 +214,13 @@ function range({ claims }: Chapter): string {
     margin-top: 32px;
   }
 
-  /* "This story is still moving" and the like: the dark green band from the home page. */
-  .notice {
-    margin-top: 32px;
-    padding: clamp(18px, 3vw, 24px);
-    border: var(--border);
-    border-radius: var(--radius);
-    background: var(--color-band);
-    color: var(--color-band-ink);
-    box-shadow: var(--shadow);
-  }
-
-  .notice :global(a) {
-    color: inherit;
-  }
-
   .box {
     margin-top: 24px;
     padding: clamp(18px, 3vw, 26px);
   }
 
-  .notice + .box,
-  .head + .box {
+  .head + .box,
+  .video + .box {
     margin-top: 32px;
   }
 
@@ -391,14 +375,8 @@ function range({ claims }: Chapter): string {
       display: none;
     }
 
-    .card,
-    .notice {
+    .card {
       box-shadow: none;
-    }
-
-    .notice {
-      background: none;
-      color: inherit;
     }
 
     .chapter {

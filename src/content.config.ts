@@ -53,7 +53,7 @@ const datasheets = defineCollection({
       draft: z.boolean().default(false),
       /** One or two sentences for search results and link previews. */
       summary: z.string().optional(),
-      /** A highlighted box at the top, e.g. when the story is still moving. */
+      /** A box at the top, e.g. when the story is still moving. */
       notice: z.string().optional(),
       /** Where the data comes from and how the figures were worked out. */
       method: z.string().optional(),
