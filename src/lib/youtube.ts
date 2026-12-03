@@ -60,8 +60,13 @@ async function fetchFeed(url: string): Promise<string | null> {
   // so YouTube is asked about once every FEED_CACHE_SECONDS per location.
   const init = {
     headers: { accept: 'application/atom+xml, application/xml;q=0.9, */*;q=0.8' },
-    // Keep good responses for FEED_CACHE_SECONDS, but don't hold on to errors.
-    cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': FEED_CACHE_SECONDS, '400-599': 0 } },
+    // Keep good responses for FEED_CACHE_SECONDS and a "not found" for 5 minutes
+    // (the Shorts-free feed is missing until a channel has a public video);
+    // never keep other errors.
+    cf: {
+      cacheEverything: true,
+      cacheTtlByStatus: { '200-299': FEED_CACHE_SECONDS, '404': 300, '400-403': -1, '405-599': -1 },
+    },
   } as RequestInit;
   const res = await fetch(url, init);
   if (!res.ok) return null;

@@ -15,15 +15,23 @@ Built with [Astro](https://astro.build) and hosted on **Cloudflare Workers** (fr
 | --- | --- |
 | Site name, home page text, YouTube channel, community link, disclaimer | `src/site.config.ts` |
 | Colors, fonts, corner rounding, shadows | the tokens at the top of `src/styles/global.css` |
-| Logo | `src/components/Logo.astro` (placeholder for now) and `public/favicon.svg` |
-| Home page illustration | `src/components/HeroArt.astro` (placeholder for now) |
+| Logo, favicons, link-preview image | replace the file in `brand/` (same name), then run `npm run brand` |
+| Home page illustration | `src/components/HeroArt.astro` |
 | Claim labels ("Sourced", "Quote", "Our math", "Estimate") | `claimLabels` in `src/site.config.ts` |
 
-### Before launch
+### Brand
 
-- [ ] Set `youtube.handle` and `youtube.channelId` in `src/site.config.ts`. The channel ID starts with `UC`; find it in YouTube Studio → Settings → Channel → Advanced settings. Without it the home page shows a "Watch on YouTube" button instead of the video grid.
-- [ ] Swap in the brand logo, colors and fonts (raw files go in `brand/`).
-- [ ] Set `community.url` once there is a community, or leave it empty to show "Soon".
+The original brand files and the colors and font live in `brand/`. The site uses web-ready copies made from them by `npm run brand` (`scripts/brand-assets.mjs`):
+
+- `public/brand/logo.png`: the header logo, from `brand/Combo.png`, with the white background removed.
+- `public/favicon.ico`, `public/brand/icon-192.png`, `public/apple-touch-icon.png`: browser and phone icons, from `brand/Icon.png`.
+- `public/brand/og.jpg`: the picture shown when a link to the site is shared, cropped from `brand/Youtube Banner.png`.
+
+Fredoka is served from the site itself (the `@fontsource-variable/fredoka` package), so no request goes to Google.
+
+### Still to do
+
+- [ ] Set `community.url` in `src/site.config.ts` once there is a community, or leave it empty to show "Soon".
 - [ ] Delete `src/content/datasheets/example.yaml` once real sources pages exist. It's a draft, so it never shows on the live site.
 
 ## Adding a sources page for a video
@@ -40,7 +48,7 @@ Text fields take simple Markdown: `**bold**`, `*italic*`, `[link text](https://.
 
 ## How "Latest videos" works
 
-The home page reads the channel's public YouTube feed (no API key needed): the newest long-form uploads, without Shorts. Cloudflare keeps a copy for about 15 minutes, so a new upload appears on the site within about a quarter of an hour, with no rebuild. If YouTube's feed is down, the page shows a "Watch on YouTube" button instead of the grid.
+The home page reads the channel's public YouTube feed (no API key needed): the newest long-form uploads, without Shorts. Cloudflare keeps a copy for about 15 minutes, so a new upload appears on the site within about a quarter of an hour, with no rebuild. Until the channel has a public video, the page says the first video is on its way; if YouTube's feed is down, it shows a "Watch on YouTube" button instead of the grid.
 
 ## Running it on your computer
 
@@ -54,7 +62,7 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:4321. Locally the home page shows sample videos until the channel ID is set, and draft sources pages are visible.
+Then open http://localhost:4321. Draft sources pages are visible locally. If `youtube.channelId` is emptied, the home page shows sample videos instead of the real ones.
 
 `npm run preview` builds the real site and runs it in Cloudflare's local runtime, exactly as it runs live.
 

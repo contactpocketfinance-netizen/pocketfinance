@@ -1,53 +1,22 @@
 ---
 /**
- * Placeholder logo until the real one is added. To use the brand logo, put the
- * file in public/brand/ and swap the SVG below for:
- *   <img src="/brand/logo.svg" alt="Pocket Finance" height="36" />
+ * The brand logo (icon + wordmark). public/brand/logo.png is generated from
+ * brand/Combo.png by `npm run brand`.
  */
 import { site } from '../site.config';
 ---
 
-<span class="logo">
-  <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">
-    <path class="pocket" d="M5 6h22v12c0 5.5-4.5 10-10 10h-2C9.5 28 5 23.5 5 18V6z"></path>
-    <path class="seam" d="M5 11h22"></path>
-    <path class="line" d="M10 21.5l4-4 3 3 5-6"></path>
-  </svg>
-  <span class="logo-text">{site.name}</span>
-</span>
+<img class="logo" src="/brand/logo.png" alt={site.name} width="540" height="150" />
 
 <style>
   .logo {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
+    width: auto;
+    height: 46px;
   }
 
-  .pocket {
-    fill: var(--color-primary);
-    stroke: var(--color-ink);
-    stroke-width: 2.5;
-    stroke-linejoin: round;
-  }
-
-  .seam {
-    stroke: var(--color-ink);
-    stroke-width: 2.5;
-  }
-
-  .line {
-    fill: none;
-    stroke: var(--color-primary-ink);
-    stroke-width: 2.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  .logo-text {
-    font-family: var(--font-display);
-    font-weight: var(--weight-display);
-    font-size: 1.2rem;
-    letter-spacing: -0.02em;
-    white-space: nowrap;
+  @media (max-width: 560px) {
+    .logo {
+      height: 38px;
+    }
   }
 </style>
