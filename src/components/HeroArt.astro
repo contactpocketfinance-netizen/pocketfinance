@@ -10,9 +10,10 @@
  * How it's built: flat layers stacked in depth with CSS 3D transforms. From
  * back to front: black slices (the pocket's thickness), the back of the
  * pocket, the bill (with its own slices), and the front of the pocket. The
- * shapes use a 400 x 520 box; the black outline is 20 units wide.
+ * shapes use a 400 x 520 box, centred on the pocket's middle (x = 188); the
+ * black outline is 20 units wide.
  */
-const viewBox = '0 -40 400 520';
+const viewBox = '-12 -40 400 520';
 // Depths in the same units as the shapes (negative = further back).
 const pocketSlices = Array.from({ length: 12 }, (_, i) => -5 * (i + 1));
 const billSlices = [-5, -10, -15, -20];
@@ -78,18 +79,19 @@ const billSlices = [-5, -10, -15, -20];
   const obj = root?.querySelector<HTMLElement>('.obj');
 
   if (root && obj) {
-    // Resting angle: shows the thickness at the bottom right, like the logo's shadow.
-    const REST_X = 12;
-    const REST_Y = -15;
-    // How far it turns towards the pointer, in degrees.
-    const TURN_X = 12;
-    const TURN_Y = 20;
+    // With the pointer on the logo's middle it faces straight ahead (0 degrees).
+    // TURN_X and TURN_Y are how far it turns towards the pointer, in degrees.
+    const TURN_X = 14;
+    const TURN_Y = 22;
+    // The middle of the drawing, as a share of the box height (the box has
+    // room above the bill for it to lift). Keep in step with --middle below.
+    const MIDDLE_Y = 0.545;
 
     const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-    let targetX = REST_X;
-    let targetY = REST_Y;
-    let x = REST_X;
-    let y = REST_Y;
+    let targetX = 0;
+    let targetY = 0;
+    let x = 0;
+    let y = 0;
     let following = false;
     let onScreen = true;
     let frame = 0;
@@ -103,8 +105,8 @@ const billSlices = [-5, -10, -15, -20];
     function tick(now: number) {
       if (!following) {
         const t = now / 1000;
-        targetX = REST_X + Math.sin(t * 0.9) * 4;
-        targetY = REST_Y + Math.sin(t * 0.6) * 9;
+        targetX = Math.sin(t * 0.9) * 5;
+        targetY = Math.sin(t * 0.6) * 11;
       }
       x += (targetX - x) * 0.08;
       y += (targetY - y) * 0.08;
@@ -120,9 +122,9 @@ const billSlices = [-5, -10, -15, -20];
         if (e.pointerType === 'touch') return;
         const box = root.getBoundingClientRect();
         const nx = clamp((e.clientX - (box.left + box.width / 2)) / (innerWidth / 2));
-        const ny = clamp((e.clientY - (box.top + box.height / 2)) / (innerHeight / 2));
-        targetX = REST_X - ny * TURN_X;
-        targetY = REST_Y + nx * TURN_Y;
+        const ny = clamp((e.clientY - (box.top + box.height * MIDDLE_Y)) / (innerHeight / 2));
+        targetX = -ny * TURN_X;
+        targetY = nx * TURN_Y;
         following = true;
         start();
       },
@@ -161,11 +163,15 @@ const billSlices = [-5, -10, -15, -20];
     /* Width of the logo; everything else scales with it. */
     --w: min(380px, 34vw);
     --u: calc(var(--w) / 400);
+    /* The middle of the drawing (the box has room above the bill for it to
+       lift). It turns around this point. Keep in step with MIDDLE_Y above. */
+    --middle: 54.5%;
     position: relative;
     width: var(--w);
     aspect-ratio: 400 / 520;
     margin-inline: auto;
     perspective: calc(var(--w) * 3.2);
+    perspective-origin: 50% var(--middle);
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -184,8 +190,7 @@ const billSlices = [-5, -10, -15, -20];
     position: absolute;
     inset: 0;
     transform-style: preserve-3d;
-    transform-origin: 50% 58% calc(-30 * var(--u));
-    transform: rotateX(12deg) rotateY(-15deg);
+    transform-origin: 50% var(--middle) calc(-30 * var(--u));
     will-change: transform;
   }
 
