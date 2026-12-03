@@ -1,0 +1,138 @@
+---
+/**
+ * The home page headline: the slogan, with one word taking turns with others
+ * ("All things finance," then "stocks,", "markets," and so on) and its end
+ * highlighted. The words and the highlight are set in src/site.config.ts.
+ *
+ * - Each new word rolls up into place. The words all share one spot, as wide
+ *   as the longest, so the rest of the headline never moves.
+ * - The first word is the one the slogan is written with. It's what shows
+ *   before the script runs, and what screen readers and search engines read.
+ *   The other words are drawn by CSS (from data-word), so they aren't page text.
+ * - With "reduce motion" turned on, the first word stays put.
+ */
+import { site } from '../site.config';
+
+const { title, highlight, rotate } = site.hero;
+
+// Split the title around the highlighted words.
+const at = highlight ? title.lastIndexOf(highlight) : -1;
+const [lead, mark, tail] =
+  at >= 0 ? [title.slice(0, at), highlight, title.slice(at + highlight.length)] : [title, '', ''];
+// Highlighted words that end the title start a line of their own.
+const markOnNewLine = mark !== '' && tail === '' && lead.trim() !== '';
+
+// The word that takes turns, and any punctuation stuck to it (so "finance,"
+// moves as one piece).
+const words: readonly string[] = rotate;
+const wordAt = words.length > 1 && words[0] ? lead.indexOf(words[0]) : -1;
+const before = wordAt >= 0 ? lead.slice(0, wordAt) : lead;
+const rest = wordAt >= 0 ? lead.slice(wordAt + words[0].length) : '';
+const stuck = rest.match(/^\S*/)?.[0] ?? '';
+---
+
+<h1>
+  {before}{
+    wordAt >= 0 && (
+      <span class="swap" data-swap>
+        <span class="word is-on">{words[0] + stuck}</span>
+        {words.slice(1).map((word) => (
+          <span class="word" aria-hidden="true" data-word={word + stuck} />
+        ))}
+      </span>
+    )
+  }{rest.slice(stuck.length)}{markOnNewLine && <br />}{mark && <span class="mark">{mark}</span>}{tail}
+</h1>
+
+<script>
+  // How long each word stays, in milliseconds (including the roll).
+  const HOLD = 2600;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  for (const box of document.querySelectorAll<HTMLElement>('[data-swap]')) {
+    const words = [...box.querySelectorAll<HTMLElement>('.word')];
+    let current = 0;
+    let timer = 0;
+
+    const show = (next: number) => {
+      if (next === current) return;
+      // The word that left last time goes back below, ready for its next turn.
+      for (const word of words) word.classList.remove('is-off');
+      words[current].classList.replace('is-on', 'is-off');
+      words[next].classList.add('is-on');
+      current = next;
+    };
+
+    const update = () => {
+      clearInterval(timer);
+      timer = 0;
+      if (reduceMotion.matches) {
+        show(0);
+      } else {
+        // Turns are skipped while the tab is in the background.
+        timer = window.setInterval(() => {
+          if (!document.hidden) show((current + 1) % words.length);
+        }, HOLD);
+      }
+    };
+
+    update();
+    reduceMotion.addEventListener('change', update);
+  }
+</script>
+
+<style>
+  h1 {
+    /* Never so large that the first line can't fit the longest rotating word:
+       "All things investing," is 8.9 times the font size wide, and 10.8cqi
+       (the column's width divided by 9.26) leaves a little room. The column
+       is .hero-copy in src/pages/index.astro. */
+    font-size: min(clamp(2.6rem, 6.2vw, 4.5rem), 10.8cqi);
+    line-height: 1.04;
+  }
+
+  .swap {
+    display: inline-grid;
+    /* The words roll through a window the height of the line, with room below
+       for the tails of letters like g and y. */
+    clip-path: inset(0 -0.1em -0.1em);
+  }
+
+  .word {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+    /* Waiting below, out of sight. */
+    opacity: 0;
+    transform: translateY(100%);
+  }
+
+  .word[data-word]::before {
+    content: attr(data-word);
+  }
+
+  /* The new word rolls up into place as the old one rolls out the top, like a
+     reel, ending with a small bounce like the bill in the logo. */
+  .word.is-on,
+  .word.is-off {
+    transition:
+      transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1),
+      opacity 0.25s ease-out;
+  }
+
+  .word.is-on {
+    opacity: 1;
+    transform: none;
+  }
+
+  .word.is-off {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .word.is-on,
+    .word.is-off {
+      transition: none;
+    }
+  }
+</style>

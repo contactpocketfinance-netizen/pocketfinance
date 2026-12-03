@@ -4,6 +4,7 @@ export const prerender = false;
 
 import Base from '../layouts/Base.astro';
 import HeroArt from '../components/HeroArt.astro';
+import HeroTitle from '../components/HeroTitle.astro';
 import VideoGrid from '../components/VideoGrid.astro';
 import VideoCard from '../components/VideoCard.astro';
 import CommunityBand from '../components/CommunityBand.astro';
@@ -16,20 +17,14 @@ const [feed, withSources] = await Promise.all([getLatestVideos(), getDatasheetId
 // Let browsers reuse the page for a few minutes.
 Astro.response.headers.set('Cache-Control', 'public, max-age=300');
 
-// Split the hero title around the highlighted words.
-const { eyebrow, title, highlight, intro } = site.hero;
-const at = highlight ? title.lastIndexOf(highlight) : -1;
-const titleParts =
-  at >= 0 ? [title.slice(0, at), highlight, title.slice(at + highlight.length)] : [title, '', ''];
+const { eyebrow, intro } = site.hero;
 ---
 
 <Base>
   <section class="container hero">
     <div class="hero-copy">
       {eyebrow && <p class="eyebrow">{eyebrow}</p>}
-      <h1>
-        {titleParts[0]}{titleParts[1] && <span class="mark">{titleParts[1]}</span>}{titleParts[2]}
-      </h1>
+      <HeroTitle />
       <p class="intro muted">{intro}</p>
       <div class="hero-actions">
         <a href={youtubeUrl} class="btn btn-primary" target="_blank" rel="noopener">Subscribe on YouTube</a>
@@ -127,9 +122,9 @@ const titleParts =
     box-shadow: 3px 3px 0 var(--color-line);
   }
 
-  h1 {
-    font-size: clamp(2.6rem, 6.2vw, 4.5rem);
-    line-height: 1.04;
+  /* The headline's size follows this column's width (see HeroTitle.astro). */
+  .hero-copy {
+    container-type: inline-size;
   }
 
   .intro {
