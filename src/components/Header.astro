@@ -14,14 +14,10 @@ const onSources = path.startsWith('/sources');
     <nav aria-label="Main">
       <a href="/sources" class="nav-link" aria-current={onSources ? 'page' : undefined}>Sources</a>
       {
-        site.community.url ? (
+        site.community.url && (
           <a href={site.community.url} class="nav-link hide-sm" target="_blank" rel="noopener">
             Community
           </a>
-        ) : (
-          <span class="nav-link soon hide-sm" title="Coming soon">
-            Community <small>Soon</small>
-          </span>
         )
       }
       <a href={youtubeUrl} class="btn btn-primary btn-sm" target="_blank" rel="noopener">
@@ -50,11 +46,14 @@ const onSources = path.startsWith('/sources');
   }
 
   .home-link {
+    min-width: 0;
     text-decoration: none;
     border-radius: 8px;
   }
 
+  /* The menu keeps its size; if space runs out, the logo gets smaller instead. */
   nav {
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     gap: clamp(14px, 3vw, 26px);
@@ -72,23 +71,6 @@ const onSources = path.startsWith('/sources');
   a.nav-link:hover,
   .nav-link[aria-current='page'] {
     text-decoration: underline;
-  }
-
-  .soon {
-    color: var(--color-muted);
-    cursor: default;
-  }
-
-  .soon small {
-    margin-left: 4px;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: var(--color-surface);
-    font-size: 0.68rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    vertical-align: 2px;
   }
 
   @media (max-width: 560px) {

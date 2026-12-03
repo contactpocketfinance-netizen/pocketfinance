@@ -1,17 +1,22 @@
 ---
 /**
- * The brand logo (icon + wordmark). public/brand/logo.png is generated from
- * brand/Combo.png by `npm run brand`.
+ * The brand logo (icon + wordmark). public/brand/logo.png is made from
+ * brand/Combo.png and brand/Wordmark.png by `npm run brand`.
  */
 import { site } from '../site.config';
 ---
 
-<img class="logo" src="/brand/logo.png" alt={site.name} width="540" height="150" />
+<img class="logo" src="/brand/logo.png" alt={site.name} width="658" height="150" />
 
 <style>
   .logo {
     width: auto;
     height: 46px;
+    /* On very narrow phones there isn't room for the full size next to the
+       menu: the logo then shrinks to fit, keeping its shape. */
+    max-width: 100%;
+    object-fit: contain;
+    object-position: left center;
   }
 
   @media (max-width: 560px) {

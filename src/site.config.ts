@@ -33,7 +33,7 @@ export const site = {
   },
 
   community: {
-    // Leave empty to show "Coming soon". Paste a Discord, Skool or similar invite link to turn it on.
+    // Leave empty and the site doesn't mention a community. Paste a Discord, Skool or similar invite link to turn it on.
     url: '',
     title: 'Join the community',
     text: 'Talk through the money news with other viewers between videos.',
