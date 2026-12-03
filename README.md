@@ -18,7 +18,8 @@ Built with [Astro](https://astro.build) and hosted on **Cloudflare Workers** (fr
 | Logo, favicons, link-preview image | replace the file in `brand/` (same name), then run `npm run brand` |
 | Home page 3D logo (how it turns, how far the bill lifts) | `src/components/HeroArt.astro` |
 | How the headline's words change (speed, motion) | `src/components/HeroTitle.astro` |
-| Claim labels ("Sourced", "Quote", "Our math", "Estimate") | `claimLabels` in `src/site.config.ts` |
+| Claim labels ("Sourced", "Quote", "Expected", "Our view"...) and what they mean | `claimLabels` in `src/site.config.ts` |
+| How a sources page looks | `src/pages/sources/[id].astro` and `src/components/ClaimCard.astro` |
 
 ### Brand
 
@@ -33,17 +34,22 @@ Fredoka is served from the site itself (the `@fontsource-variable/fredoka` packa
 ### Still to do
 
 - [ ] Set `community.url` in `src/site.config.ts` once there is a community. While it's empty, the site doesn't mention one.
-- [ ] Delete `src/content/datasheets/example.yaml` once real sources pages exist. It's a draft, so it never shows on the live site.
 
 ## Adding a sources page for a video
 
-1. Copy `src/content/datasheets/_template.yaml` to a new file in the same folder, e.g. `2026-12-04-central-banks.yaml`.
-2. Fill it in. `videoId` is the 11 characters after `v=` in the YouTube link. List the claims in the order the video makes them. Each claim gets a `label`:
-   - `sourced`: the source states it directly.
-   - `quote`: the words match the original, word for word.
-   - `calculation`: we worked the figure out from the data linked (shown as "Our math").
-   - `estimate`: Summer's own estimate, next to the figure it's based on.
-3. Set `draft: false` and push to `main`. The page goes live at `pocketfinance.online/sources/<videoId>`, and the video's card on the home page gets a "See sources" button.
+1. Copy `src/content/datasheets/_template.yaml` to a new file in the same folder. The file name is the page's address: `every-central-bank-just-turned-against-you.yaml` is at `pocketfinance.online/sources/every-central-bank-just-turned-against-you`.
+2. Fill it in chapter by chapter, with the claims in the order the video makes them. The claims are numbered automatically, and the page counts the claims and sources itself. Each claim gets a `label`:
+   - `sourced`: the fact comes from the source linked under it.
+   - `quote`: someone's exact words, checked against the source.
+   - `reported`: what someone said, as a news outlet reported it or in our own words.
+   - `expected`: a forecast or market expectation at the time. It can change.
+   - `calculation`: a number we worked out from sourced figures, with the working shown (shown as "Our calculation").
+   - `example`: a simplified illustration, not a real figure.
+   - `view`: Summer's reading of the evidence, not a measured fact (shown as "Our view").
+
+   A source is either a web page (`url:`) or another claim on the same page (`claim:` and its number).
+3. Push to `main`. The page goes live and is listed on `/sources`. `draft: true` keeps a page off the live site while it's being written.
+4. Once the video is on YouTube, add its `videoId` (the 11 characters after `v=` in the link) and its `published` date. The page then shows the video and a "Watch the video on YouTube" button, and the video's card on the home page gets a "See sources" button.
 
 Text fields take simple Markdown: `**bold**`, `*italic*`, `[link text](https://...)`, and a blank line for a new paragraph. If something is wrong, the build stops with a message naming the file and the field, and the live site stays as it was.
 

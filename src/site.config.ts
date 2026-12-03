@@ -57,13 +57,13 @@ export const youtubeVideosUrl = `${youtubeUrl}/videos`;
  * datasheet file; `name` and `meaning` are what readers see.
  */
 export const claimLabels = {
-  sourced: { name: 'Sourced', meaning: 'Stated directly by the source linked.' },
-  quote: { name: 'Quote', meaning: 'Matched word for word to the original.' },
-  calculation: { name: 'Our math', meaning: 'Worked out by us from the data linked.' },
-  estimate: {
-    name: 'Estimate',
-    meaning: `${site.host}'s own estimate, shown next to the figure it's based on.`,
-  },
+  sourced: { name: 'Sourced', meaning: 'The fact comes from the source linked under it.' },
+  quote: { name: 'Quote', meaning: 'Someone’s exact words, checked against the source.' },
+  reported: { name: 'Reported', meaning: 'What someone said, as a news outlet reported it or in our own words.' },
+  expected: { name: 'Expected', meaning: 'A forecast or market expectation at the time we published. It can change.' },
+  calculation: { name: 'Our calculation', meaning: 'A number we worked out from sourced figures. The working is shown.' },
+  example: { name: 'Example', meaning: 'A simplified illustration of how something works, not a real figure.' },
+  view: { name: 'Our view', meaning: `${site.host}’s reading of the evidence, not a measured fact.` },
 } as const;
 
 export type ClaimLabel = keyof typeof claimLabels;

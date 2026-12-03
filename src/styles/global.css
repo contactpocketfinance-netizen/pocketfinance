@@ -185,6 +185,23 @@ a {
   box-shadow: var(--shadow);
 }
 
+/* Small pill label above a page title, like the one on the YouTube banner */
+.eyebrow {
+  display: inline-block;
+  margin-bottom: 18px;
+  padding: 6px 16px;
+  border: var(--border);
+  border-radius: 999px;
+  background: var(--color-secondary);
+  color: var(--color-secondary-ink);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: 3px 3px 0 var(--color-line);
+}
+
 /* Highlighted words in headings: green with a black outline, like "Pocket" in the logo */
 .mark {
   color: var(--color-primary);

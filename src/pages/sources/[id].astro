@@ -3,9 +3,9 @@ import Base from '../../layouts/Base.astro';
 import YouTubeEmbed from '../../components/YouTubeEmbed.astro';
 import ClaimCard from '../../components/ClaimCard.astro';
 import LabelBadge from '../../components/LabelBadge.astro';
-import { site, claimLabels, type ClaimLabel } from '../../site.config';
-import { getDatasheets, type Datasheet } from '../../lib/datasheets';
-import { formatLongDate, renderMarkdown } from '../../lib/format';
+import { site, claimLabels, youtubeVideosUrl, type ClaimLabel } from '../../site.config';
+import { getDatasheets, chaptersOf, countSources, type Chapter, type Datasheet } from '../../lib/datasheets';
+import { formatLongDate, isoDate, renderMarkdown } from '../../lib/format';
 import { thumbnailUrl, watchUrl } from '../../lib/youtube';
 
 export async function getStaticPaths() {
@@ -19,58 +19,81 @@ interface Props {
 
 const { entry } = Astro.props;
 const d = entry.data;
-const videoUrl = watchUrl(d.videoId);
-const sample = d.videoId.startsWith('EXAMPLE');
-const labelsUsed = (Object.keys(claimLabels) as ClaimLabel[]).filter((l) => d.claims.some((c) => c.label === l));
-const claimCount = `${d.claims.length} ${d.claims.length === 1 ? 'claim' : 'claims'}`;
+const chapters = chaptersOf(entry);
+const claims = chapters.flatMap((c) => c.claims);
+const sourceCount = countSources(chapters);
+const labelsUsed = (Object.keys(claimLabels) as ClaimLabel[]).filter((l) => claims.some((c) => c.label === l));
+const videoUrl = d.videoId ? watchUrl(d.videoId) : undefined;
+// Pages written without chapters have one untitled chapter, and no list of chapters at the top.
+const hasChapters = chapters.some((c) => c.title);
+
+const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+function range({ claims }: Chapter): string {
+  const first = claims[0]?.number;
+  const last = claims.at(-1)?.number;
+  if (first === undefined || last === undefined) return 'No claims';
+  return first === last ? `Claim ${first}` : `Claims ${first} to ${last}`;
+}
 ---
 
 <Base
   title={`Sources: ${d.title}`}
-  description={d.summary ?? `Every claim in the ${site.name} video "${d.title}", with the source it comes from.`}
-  image={sample ? undefined : thumbnailUrl(d.videoId)}
+  description={d.summary ?? `Every claim in the ${site.name} video “${d.title}”, in order, with the source behind it.`}
+  image={d.videoId ? thumbnailUrl(d.videoId) : undefined}
   type="article"
 >
   <article class="container narrow sheet">
     {d.draft && <p class="draft">Draft: only visible while running the site locally.</p>}
 
-    <YouTubeEmbed id={d.videoId} title={d.title} sample={sample} />
-
     <header class="head">
+      <p class="eyebrow">Sources for the {site.name} video</p>
       <h1>{d.title}</h1>
-      <p class="meta muted">
-        Sources for the {site.name} video · {claimCount} · Figures checked on{' '}
-        <time datetime={d.dataAsOf.toISOString().slice(0, 10)}>{formatLongDate(d.dataAsOf)}</time>
+      <p class="lede">
+        Every claim {site.host} makes in the video, in the order she makes it, with the source behind it.
+      </p>
+      <p class="checked">
+        {count(claims.length, 'claim')} from {count(sourceCount, 'source')}, checked on{' '}
+        <time datetime={isoDate(d.dataAsOf)}>{formatLongDate(d.dataAsOf)}</time>.
       </p>
       <div class="actions">
-        <a href={videoUrl} class="btn btn-primary" target="_blank" rel="noopener">Watch on YouTube</a>
+        {
+          videoUrl ? (
+            <a href={videoUrl} class="btn btn-primary" target="_blank" rel="noopener">
+              Watch the video on YouTube
+            </a>
+          ) : (
+            <a href={youtubeVideosUrl} class="btn btn-primary" target="_blank" rel="noopener">
+              Watch on YouTube
+            </a>
+          )
+        }
         <a href="/sources" class="btn">All sources</a>
       </div>
     </header>
 
-    <section class="card box" aria-labelledby="about-title">
-      <h2 id="about-title">How to read this page</h2>
-      <div class="prose">
-        <p>
-          Below is every claim the video makes, in the order {site.host} makes it, with the source behind it. If you
-          spot a mistake, leave a comment on <a href={videoUrl} target="_blank" rel="noopener">the video</a> and we'll
-          correct this page.
-        </p>
-      </div>
-      {d.notes && <div class="prose notes" set:html={renderMarkdown(d.notes)} />}
-    </section>
+    {
+      d.videoId && (
+        <div class="video">
+          <YouTubeEmbed id={d.videoId} title={d.title} />
+        </div>
+      )
+    }
+
+    {d.notice && <div class="notice prose" set:html={renderMarkdown(d.notice)} />}
 
     {
-      d.method && (
+      (d.method || d.notes) && (
         <section class="card box" aria-labelledby="method-title">
-          <h2 id="method-title">Method</h2>
-          <div class="prose" set:html={renderMarkdown(d.method)} />
+          <h2 id="method-title">How we checked this</h2>
+          {d.method && <div class="prose" set:html={renderMarkdown(d.method)} />}
+          {d.notes && <div class="prose notes" set:html={renderMarkdown(d.notes)} />}
         </section>
       )
     }
 
     <section class="card box" aria-labelledby="labels-title">
-      <h2 id="labels-title">Labels</h2>
+      <h2 id="labels-title">What the labels mean</h2>
       <dl class="labels">
         {
           labelsUsed.map((l) => (
@@ -85,14 +108,68 @@ const claimCount = `${d.claims.length} ${d.claims.length === 1 ? 'claim' : 'clai
       </dl>
     </section>
 
-    <h2 class="claims-title">Claims and sources</h2>
-    <ol class="claims" role="list">
+    <section class="claims-section" aria-labelledby="claims-title">
+      <h2 id="claims-title" class="claims-title">Claims and sources</h2>
+
       {
-        d.claims.map((c, i) => (
-          <ClaimCard number={i + 1} label={c.label} claim={c.claim} detail={c.detail} sources={c.sources} />
+        hasChapters && (
+          <nav class="card jump" aria-label="Chapters">
+            <ol role="list">
+              {chapters.map((c, i) => (
+                <li>
+                  <a href={`#chapter-${i}`}>{c.title}</a> <span>{range(c)}</span>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )
+      }
+
+      {
+        chapters.map((c, i) => (
+          <section
+            class="card chapter"
+            id={hasChapters ? `chapter-${i}` : undefined}
+            aria-labelledby={c.title ? `chapter-${i}-title` : undefined}
+          >
+            {c.title && (
+              <header class="chapter-head">
+                <h3 id={`chapter-${i}-title`}>{c.title}</h3>
+                <p class="range">{range(c)}</p>
+              </header>
+            )}
+            {c.note && <p class="chapter-note" set:html={renderMarkdown(c.note, { inline: true })} />}
+            {c.claims.length > 0 && (
+              <ol class="claims" role="list" start={c.claims[0]!.number}>
+                {c.claims.map((claim) => (
+                  <ClaimCard claim={claim} />
+                ))}
+              </ol>
+            )}
+          </section>
         ))
       }
-    </ol>
+    </section>
+
+    <aside class="card box closing">
+      <p class="fix">
+        Spotted a mistake? Tell us in{' '}
+        {
+          videoUrl ? (
+            <a href={videoUrl} target="_blank" rel="noopener">
+              the video’s comments
+            </a>
+          ) : (
+            'the video’s comments'
+          )
+        }{' '}
+        and we’ll correct this page.
+      </p>
+      <p class="muted">
+        This page and the video are general information, not financial advice. Everyone’s situation is different, so
+        talk to a qualified professional before making a big money decision.
+      </p>
+    </aside>
   </article>
 </Base>
 
@@ -110,16 +187,20 @@ const claimCount = `${d.claims.length} ${d.claims.length === 1 ? 'claim' : 'clai
     font-size: 0.9rem;
   }
 
-  .head {
-    margin-top: 28px;
-  }
-
   h1 {
-    font-size: clamp(2rem, 4.6vw, 2.9rem);
+    font-size: clamp(2.1rem, 5vw, 3.1rem);
+    line-height: 1.05;
   }
 
-  .meta {
-    margin-top: 14px;
+  .lede {
+    margin-top: 18px;
+    font-size: 1.18rem;
+    line-height: 1.5;
+  }
+
+  .checked {
+    margin-top: 8px;
+    color: var(--color-muted);
     font-size: 0.98rem;
   }
 
@@ -127,7 +208,26 @@ const claimCount = `${d.claims.length} ${d.claims.length === 1 ? 'claim' : 'clai
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
-    margin-top: 20px;
+    margin-top: 24px;
+  }
+
+  .video {
+    margin-top: 32px;
+  }
+
+  /* "This story is still moving" and the like: the dark green band from the home page. */
+  .notice {
+    margin-top: 32px;
+    padding: clamp(18px, 3vw, 24px);
+    border: var(--border);
+    border-radius: var(--radius);
+    background: var(--color-band);
+    color: var(--color-band-ink);
+    box-shadow: var(--shadow);
+  }
+
+  .notice :global(a) {
+    color: inherit;
   }
 
   .box {
@@ -135,9 +235,14 @@ const claimCount = `${d.claims.length} ${d.claims.length === 1 ? 'claim' : 'clai
     padding: clamp(18px, 3vw, 26px);
   }
 
+  .notice + .box,
+  .head + .box {
+    margin-top: 32px;
+  }
+
   .box h2 {
-    margin-bottom: 10px;
-    font-size: 1.25rem;
+    margin-bottom: 12px;
+    font-size: 1.3rem;
   }
 
   .notes {
@@ -146,15 +251,25 @@ const claimCount = `${d.claims.length} ${d.claims.length === 1 ? 'claim' : 'clai
 
   .labels {
     display: grid;
-    gap: 10px;
     margin: 0;
   }
 
   .labels div {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 12px;
+    display: grid;
+    grid-template-columns: 10.5rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 6px 14px;
+    padding-block: 10px;
+    border-top: 2px solid var(--color-soft-line);
+  }
+
+  .labels div:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .labels div:last-child {
+    padding-bottom: 0;
   }
 
   .labels dd {
@@ -162,17 +277,132 @@ const claimCount = `${d.claims.length} ${d.claims.length === 1 ? 'claim' : 'clai
   }
 
   .claims-title {
-    margin-top: 48px;
-    padding-bottom: 12px;
-    border-bottom: 3px solid var(--color-line);
-    font-size: clamp(1.5rem, 3vw, 1.9rem);
+    margin-top: 56px;
+    font-size: clamp(1.6rem, 3.4vw, 2rem);
+  }
+
+  .jump {
+    margin-top: 20px;
+    padding: clamp(16px, 3vw, 22px) clamp(18px, 3vw, 26px);
+  }
+
+  .jump ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    columns: 2 16rem;
+    column-gap: 32px;
+  }
+
+  .jump li {
+    padding-block: 6px;
+    line-height: 1.35;
+    break-inside: avoid;
+  }
+
+  .jump a {
+    color: var(--color-link);
+    font-family: var(--font-display);
+    font-weight: 600;
+    text-underline-offset: 3px;
+  }
+
+  .jump span {
+    display: block;
+    color: var(--color-muted);
+    font-size: 0.88rem;
+  }
+
+  .chapter {
+    margin-top: 28px;
+    overflow: hidden;
+    scroll-margin-top: 16px;
+  }
+
+  .chapter-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+    padding: 14px clamp(16px, 3vw, 26px);
+    border-bottom: var(--border);
+    background: var(--color-highlight);
+  }
+
+  .chapter-head h3 {
+    font-size: 1.3rem;
+    line-height: 1.25;
+  }
+
+  .range {
+    color: var(--color-secondary);
+    font-family: var(--font-display);
+    font-size: 0.92rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .chapter-note {
+    padding: 18px clamp(16px, 3vw, 26px);
+    color: var(--color-muted);
+  }
+
+  .chapter-note + .claims {
+    border-top: 2px solid var(--color-soft-line);
   }
 
   .claims {
-    display: grid;
-    gap: 22px;
-    margin: 24px 0 0;
+    margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  .closing {
+    margin-top: 48px;
+  }
+
+  .fix {
+    margin-bottom: 10px;
+    font-family: var(--font-display);
+    font-size: 1.12rem;
+    font-weight: 600;
+  }
+
+  .fix a {
+    color: var(--color-link);
+    text-underline-offset: 3px;
+  }
+
+  .closing .muted {
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 560px) {
+    .labels div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media print {
+    .actions,
+    .video,
+    .jump {
+      display: none;
+    }
+
+    .card,
+    .notice {
+      box-shadow: none;
+    }
+
+    .notice {
+      background: none;
+      color: inherit;
+    }
+
+    .chapter {
+      overflow: visible;
+    }
   }
 </style>
