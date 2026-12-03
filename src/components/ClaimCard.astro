@@ -1,7 +1,8 @@
 ---
 /**
- * One claim on a sources page: its number (a link to itself), its label, the
- * claim as the video makes it, what the source says, and the sources.
+ * One claim on a receipts page, printed on its own little receipt: the claim's
+ * number (a link to itself) and label at the top, the claim as the video makes
+ * it, what the source says, and the sources, above a zigzag edge.
  */
 import LabelBadge from './LabelBadge.astro';
 import { renderMarkdown } from '../lib/format';
@@ -17,9 +18,11 @@ const sourcesTitle = c.sourcesTitle ?? (c.sources.length === 1 ? 'Source' : 'Sou
 ---
 
 <li class="claim" id={`claim-${c.number}`}>
-  <a class="num" href={`#claim-${c.number}`} aria-label={`Link to claim ${c.number}`}>{num}</a>
-  <div class="body">
-    <LabelBadge label={c.label} />
+  <div class="receipt">
+    <div class="top">
+      <a class="num" href={`#claim-${c.number}`} aria-label={`Link to claim ${c.number}`}>{num}</a>
+      <LabelBadge label={c.label} />
+    </div>
     <p class="said" set:html={renderMarkdown(c.claim, { inline: true })} />
     {c.detail && <div class="prose detail" set:html={renderMarkdown(c.detail)} />}
     {
@@ -51,31 +54,86 @@ const sourcesTitle = c.sourcesTitle ?? (c.sources.length === 1 ? 'Source' : 'Sou
 </li>
 
 <style>
+  /*
+   * The shadows go on the list item rather than the receipt, because the zigzag
+   * is a mask on the receipt and a mask also cuts away the element's own shadow.
+   * drop-shadow follows the outline, teeth included, for a fine edge all round.
+   */
   .claim {
-    display: grid;
-    grid-template-columns: 3rem minmax(0, 1fr);
-    gap: 0 14px;
-    padding: 24px clamp(16px, 3vw, 26px);
-    border-top: 2px solid var(--color-soft-line);
+    position: relative;
     scroll-margin-top: 16px;
+    filter: drop-shadow(0 1px 1px rgba(17, 17, 17, 0.14)) drop-shadow(0 3px 4px rgba(17, 17, 17, 0.08));
   }
 
-  .claim:first-child {
-    border-top: 0;
+  /*
+   * The lift: two tilted shadows tucked under the bottom corners, so the corners
+   * look curled up off the page, like a receipt that's been in a pocket.
+   */
+  .claim::before,
+  .claim::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    bottom: 14px;
+    width: 46%;
+    max-width: 300px;
+    height: 24px;
+    box-shadow: 0 12px 9px rgba(17, 17, 17, 0.26);
   }
 
-  /* The claim someone followed a link to: a paler green than the chapter headings, with a bar. */
-  .claim:target {
+  .claim::before {
+    left: 8px;
+    transform: rotate(-2.5deg);
+  }
+
+  .claim::after {
+    right: 8px;
+    transform: rotate(2.5deg);
+  }
+
+  .receipt {
+    /* The width of one tooth of the zigzag. Teeth are half as tall as they're wide. */
+    --tooth: 22px;
+    --rule: 2px dashed #cdcdcd;
+    /*
+     * The zigzag edge, as a mask: a strip of teeth along the bottom, and solid
+     * paper above it. Keeping the teeth in their own strip stops a hairline of
+     * paper showing under them on some screens.
+     */
+    --zigzag:
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / var(--tooth)
+        calc(var(--tooth) / 2) repeat-x,
+      linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--tooth) / 2 + 1px) no-repeat;
+
+    padding: 16px clamp(16px, 3vw, 24px) calc(20px + var(--tooth) / 2);
+    border-radius: 6px 6px 0 0;
+    background: var(--color-surface);
+    -webkit-mask: var(--zigzag);
+    mask: var(--zigzag);
+  }
+
+  /* The claim someone followed a link to: pale green paper with a green bar down the side. */
+  .claim:target .receipt {
     background: #eefaf2;
     background: color-mix(in srgb, var(--color-highlight) 35%, var(--color-surface));
     box-shadow: inset 6px 0 0 var(--color-primary);
   }
 
+  /* The receipt's header: number on the left, label on the right, a dashed line under them. */
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    padding-bottom: 12px;
+    border-bottom: var(--rule);
+  }
+
   .num {
-    padding-top: 1px;
     color: var(--color-secondary);
     font-family: var(--font-display);
-    font-size: 1.6rem;
+    font-size: 1.5rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     line-height: 1;
@@ -87,7 +145,7 @@ const sourcesTitle = c.sourcesTitle ?? (c.sources.length === 1 ? 'Source' : 'Sou
   }
 
   .said {
-    margin-top: 10px;
+    margin-top: 14px;
     font-family: var(--font-display);
     font-size: 1.16rem;
     font-weight: 600;
@@ -100,7 +158,9 @@ const sourcesTitle = c.sourcesTitle ?? (c.sources.length === 1 ? 'Source' : 'Sou
   }
 
   .sources {
-    margin-top: 14px;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: var(--rule);
     font-size: 0.95rem;
   }
 
@@ -133,33 +193,34 @@ const sourcesTitle = c.sourcesTitle ?? (c.sources.length === 1 ? 'Source' : 'Sou
     font-style: italic;
   }
 
-  /* Phones: the number sits next to the label instead of in its own column. */
-  @media (max-width: 560px) {
-    .claim {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0 10px;
-    }
-
-    .body {
-      display: contents;
-    }
-
-    .num {
-      font-size: 1.3rem;
-    }
-
-    .said,
-    .detail,
-    .sources {
-      flex-basis: 100%;
+  /* High contrast mode drops backgrounds and shadows, so draw the receipt's outline instead. */
+  @media (forced-colors: active) {
+    .receipt {
+      border: 1px solid CanvasText;
+      border-radius: 6px;
+      -webkit-mask: none;
+      mask: none;
     }
   }
 
+  /* On paper: plain boxes, no shadows. */
   @media print {
     .claim {
       break-inside: avoid;
+      filter: none;
+    }
+
+    .claim::before,
+    .claim::after {
+      display: none;
+    }
+
+    .receipt {
+      padding-bottom: 16px;
+      border: 1px solid #999;
+      border-radius: 6px;
+      -webkit-mask: none;
+      mask: none;
     }
   }
 </style>

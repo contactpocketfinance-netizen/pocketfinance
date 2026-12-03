@@ -121,7 +121,7 @@ export function watchUrl(id: string): string {
 /** Placeholder videos for local development, before the channel ID is set. */
 function sampleVideos(limit: number): Video[] {
   const titles = [
-    'Example: how a sources page looks',
+    'Example: how a receipts page looks',
     'Every Central Bank Just Turned Against You',
     'Sample video title that runs a little longer, onto two lines',
     'Sample video title',

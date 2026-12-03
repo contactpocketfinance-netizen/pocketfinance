@@ -12,7 +12,7 @@ interface Props {
   views?: number;
   /** A short line next to the date, like "64 claims". */
   note?: string;
-  /** Link to the video's sources page, if it has one. */
+  /** Link to the video's receipts page, if it has one. */
   sourcesHref?: string;
   sample?: boolean;
   eager?: boolean;
@@ -25,7 +25,7 @@ const meta = [
 ].filter(Boolean);
 const external = /^https?:/.test(url);
 const linkAttrs = external ? { target: '_blank', rel: 'noopener' } : {};
-const linkLabel = external ? `Watch "${title}" on YouTube` : `Sources for "${title}"`;
+const linkLabel = external ? `Watch "${title}" on YouTube` : `Receipts for "${title}"`;
 ---
 
 <li class="video">
@@ -46,7 +46,7 @@ const linkLabel = external ? `Watch "${title}" on YouTube` : `Sources for "${tit
     {
       sourcesHref && (
         <a href={sourcesHref} class="btn btn-sm sources">
-          See sources<span class="visually-hidden"> for {title}</span>
+          See receipts<span class="visually-hidden"> for {title}</span>
         </a>
       )
     }

@@ -3,7 +3,7 @@ import Logo from './Logo.astro';
 import { site, youtubeUrl } from '../site.config';
 
 const path = Astro.url.pathname;
-const onSources = path.startsWith('/sources');
+const onReceipts = path.startsWith('/receipts');
 ---
 
 <header class="site-header">
@@ -12,7 +12,7 @@ const onSources = path.startsWith('/sources');
       <Logo />
     </a>
     <nav aria-label="Main">
-      <a href="/sources" class="nav-link" aria-current={onSources ? 'page' : undefined}>Sources</a>
+      <a href="/receipts" class="nav-link" aria-current={onReceipts ? 'page' : undefined}>Receipts</a>
       {
         site.community.url && (
           <a href={site.community.url} class="nav-link hide-sm" target="_blank" rel="noopener">

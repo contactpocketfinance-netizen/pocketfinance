@@ -30,8 +30,12 @@
   --radius: 14px;
   --radius-sm: 10px;
   --border: 2px solid var(--color-line);
-  --shadow: 4px 4px 0 var(--color-line);
-  --shadow-hover: 6px 6px 0 var(--color-line);
+  /* A soft shadow, just enough to lift cards and buttons off the page. */
+  --shadow: 0 1px 1px rgba(17, 17, 17, 0.08), 0 6px 14px -8px rgba(17, 17, 17, 0.35);
+  --shadow-hover: 0 2px 2px rgba(17, 17, 17, 0.08), 0 10px 20px -10px rgba(17, 17, 17, 0.45);
+  /* The stitched seam inside cards, buttons and labels (see "Stitching" below). */
+  --stitch: 1.5px dashed currentColor;
+  --stitch-opacity: 0.4;
 
   --container: 1120px;
   --gutter: clamp(16px, 4vw, 24px);
@@ -117,6 +121,7 @@ a {
 
 /* Buttons */
 .btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -133,7 +138,7 @@ a {
   font-size: 1rem;
   line-height: 1.2;
   text-decoration: none;
-  box-shadow: 3px 3px 0 var(--color-line);
+  box-shadow: var(--shadow);
   cursor: pointer;
   transition:
     transform 0.12s ease,
@@ -142,13 +147,13 @@ a {
 }
 
 .btn:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0 var(--color-line);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-hover);
 }
 
 .btn:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--color-line);
+  transform: translateY(1px);
+  box-shadow: none;
 }
 
 .btn-primary {
@@ -179,6 +184,7 @@ a {
 
 /* Cards */
 .card {
+  position: relative;
   background: var(--color-surface);
   border: var(--border);
   border-radius: var(--radius);
@@ -187,6 +193,7 @@ a {
 
 /* Small pill label above a page title, like the one on the YouTube banner */
 .eyebrow {
+  position: relative;
   display: inline-block;
   margin-bottom: 18px;
   padding: 6px 16px;
@@ -199,7 +206,39 @@ a {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  box-shadow: 3px 3px 0 var(--color-line);
+  box-shadow: var(--shadow);
+}
+
+/*
+ * Stitching: a dashed seam just inside the edge of cards, buttons and the pill
+ * label, like the stitches on a pocket. It's the text colour, faded, so it's
+ * dark on white and light on green.
+ */
+.card::before,
+.btn::before,
+.eyebrow::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: var(--stitch);
+  border-radius: calc(var(--radius) - 5px);
+  opacity: var(--stitch-opacity);
+  pointer-events: none;
+}
+
+.btn::before {
+  inset: 4px;
+  border-radius: calc(var(--radius-sm) - 4px);
+}
+
+.btn-sm::before {
+  inset: 3px;
+  border-radius: calc(var(--radius-sm) - 3px);
+}
+
+.eyebrow::before {
+  inset: 3px;
+  border-radius: 999px;
 }
 
 /* Highlighted words in headings: green with a black outline, like "Pocket" in the logo */

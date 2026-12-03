@@ -3,7 +3,7 @@
 The site for the Pocket Finance YouTube channel, at **pocketfinance.online**.
 
 - **Home page:** what the channel is, and the latest videos (read from YouTube automatically).
-- **Sources** (`/sources`): one page per video listing every claim it makes, in order, with a label and the source behind it.
+- **Receipts** (`/receipts`): one page per video listing every claim it makes, in order, each on its own receipt with a label and the source behind it. Old `/sources` links redirect there.
 
 Built with [Astro](https://astro.build) and hosted on **Cloudflare Workers** (free plan). Every push to the `main` branch on GitHub goes live automatically within a couple of minutes.
 
@@ -19,7 +19,8 @@ Built with [Astro](https://astro.build) and hosted on **Cloudflare Workers** (fr
 | Home page 3D logo (how it turns, how far the bill lifts) | `src/components/HeroArt.astro` |
 | How the headline's words change (speed, motion) | `src/components/HeroTitle.astro` |
 | Claim labels ("Sourced", "Quote", "Expected", "Our view"...) and what they mean | `claimLabels` in `src/site.config.ts` |
-| How a sources page looks | `src/pages/sources/[id].astro` and `src/components/ClaimCard.astro` |
+| How a receipts page looks | `src/pages/receipts/[id].astro`, and `src/components/ClaimCard.astro` for each receipt (`--tooth` sets the size of the zigzag edge) |
+| The stitching on cards and buttons | the "Stitching" section and the `--stitch` tokens in `src/styles/global.css` |
 
 ### Brand
 
@@ -35,9 +36,9 @@ Fredoka is served from the site itself (the `@fontsource-variable/fredoka` packa
 
 - [ ] Set `community.url` in `src/site.config.ts` once there is a community. While it's empty, the site doesn't mention one.
 
-## Adding a sources page for a video
+## Adding a receipts page for a video
 
-1. Copy `src/content/datasheets/_template.yaml` to a new file in the same folder. The file name is the page's address: `every-central-bank-just-turned-against-you.yaml` is at `pocketfinance.online/sources/every-central-bank-just-turned-against-you`.
+1. Copy `src/content/datasheets/_template.yaml` to a new file in the same folder. The file name is the page's address: `every-central-bank-just-turned-against-you.yaml` is at `pocketfinance.online/receipts/every-central-bank-just-turned-against-you`.
 2. Fill it in chapter by chapter, with the claims in the order the video makes them. The claims are numbered automatically, and the page counts the claims and sources itself. Each claim gets a `label`:
    - `sourced`: the fact comes from the source linked under it.
    - `quote`: someone's exact words, checked against the source.
@@ -48,8 +49,8 @@ Fredoka is served from the site itself (the `@fontsource-variable/fredoka` packa
    - `view`: Summer's reading of the evidence, not a measured fact (shown as "Our view").
 
    A source is either a web page (`url:`) or another claim on the same page (`claim:` and its number).
-3. Push to `main`. The page goes live and is listed on `/sources`. `draft: true` keeps a page off the live site while it's being written.
-4. Once the video is on YouTube, add its `videoId` (the 11 characters after `v=` in the link) and its `published` date. The page then shows the video and a "Watch the video on YouTube" button, and the video's card on the home page gets a "See sources" button.
+3. Push to `main`. The page goes live and is listed on `/receipts`. `draft: true` keeps a page off the live site while it's being written.
+4. Once the video is on YouTube, add its `videoId` (the 11 characters after `v=` in the link) and its `published` date. The page then shows the video and a "Watch the video on YouTube" button, and the video's card on the home page gets a "See receipts" button.
 
 Text fields take simple Markdown: `**bold**`, `*italic*`, `[link text](https://...)`, and a blank line for a new paragraph. If something is wrong, the build stops with a message naming the file and the field, and the live site stays as it was.
 
@@ -69,7 +70,7 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:4321. Draft sources pages are visible locally. If `youtube.channelId` is emptied, the home page shows sample videos instead of the real ones.
+Then open http://localhost:4321. Draft receipts pages are visible locally. If `youtube.channelId` is emptied, the home page shows sample videos instead of the real ones.
 
 `npm run preview` builds the real site and runs it in Cloudflare's local runtime, exactly as it runs live.
 

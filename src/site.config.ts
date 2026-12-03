@@ -56,7 +56,7 @@ export const youtubeUrl = `https://www.youtube.com/${site.youtube.handle}`;
 export const youtubeVideosUrl = `${youtubeUrl}/videos`;
 
 /**
- * The labels a claim on a sources page can carry. The key is what goes in the
+ * The labels a claim on a receipts page can carry. The key is what goes in the
  * datasheet file; `name` and `meaning` are what readers see.
  */
 export const claimLabels = {
