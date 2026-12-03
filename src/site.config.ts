@@ -23,6 +23,9 @@ export const site = {
     title: slogan,
     // Words in the title to highlight. Leave empty for no highlight.
     highlight: 'in your pocket.',
+    // The first word here (it must be in the title) takes turns with the others,
+    // in this order. Leave the list empty to keep the title still.
+    rotate: ['finance', 'stocks', 'markets', 'investing', 'crypto', 'politics', 'business'],
     intro: `${description} Every number we use comes with its source, so you can check it yourself.`,
   },
 

@@ -13,17 +13,18 @@ Built with [Astro](https://astro.build) and hosted on **Cloudflare Workers** (fr
 
 | To change | Edit |
 | --- | --- |
-| Site name, slogan, description, home page text, YouTube channel, community link, disclaimer | `src/site.config.ts` |
+| Site name, slogan (and the words that take turns in it), description, home page text, YouTube channel, community link, disclaimer | `src/site.config.ts` |
 | Colors, fonts, corner rounding, shadows | the tokens at the top of `src/styles/global.css` |
 | Logo, favicons, link-preview image | replace the file in `brand/` (same name), then run `npm run brand` |
 | Home page 3D logo (how it turns, how far the bill lifts) | `src/components/HeroArt.astro` |
+| How the headline's words change (speed, motion) | `src/components/HeroTitle.astro` |
 | Claim labels ("Sourced", "Quote", "Our math", "Estimate") | `claimLabels` in `src/site.config.ts` |
 
 ### Brand
 
 The original brand files and the colors and font live in `brand/`. The site uses web-ready copies made from them by `npm run brand` (`scripts/brand-assets.mjs`):
 
-- `public/brand/logo.png`: the header logo, from `brand/Combo.png`, with the white background removed.
+- `public/brand/logo.png`: the header logo, made from the icon in `brand/Combo.png` and the wordmark in `brand/Wordmark.png`, with the white background removed.
 - `public/favicon.ico`, `public/brand/icon-192.png`, `public/apple-touch-icon.png`: browser and phone icons, from `brand/Icon.png`.
 - `public/brand/og.jpg`: the picture shown when a link to the site is shared, cropped from `brand/Youtube Banner.png`.
 
