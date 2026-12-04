@@ -16,9 +16,11 @@ interface Props {
   sourcesHref?: string;
   sample?: boolean;
   eager?: boolean;
+  /** Print the card on a receipt with a zigzag edge, as on the receipts list. */
+  receipt?: boolean;
 }
 
-const { id, title, url, published, views, note, sourcesHref, sample, eager } = Astro.props;
+const { id, title, url, published, views, note, sourcesHref, sample, eager, receipt } = Astro.props;
 const meta = [
   views !== undefined ? `${formatViews(views)} views` : undefined,
   note,
@@ -28,28 +30,30 @@ const linkAttrs = external ? { target: '_blank', rel: 'noopener' } : {};
 const linkLabel = external ? `Watch "${title}" on YouTube` : `Receipts for "${title}"`;
 ---
 
-<li class="video">
-  <a href={url} class="thumb-link" aria-label={linkLabel} {...linkAttrs}>
-    <Thumbnail id={id} title={title} sample={sample} eager={eager} />
-  </a>
-  <div class="body">
-    <h3><a href={url} {...linkAttrs}>{title}</a></h3>
-    {
-      (meta.length > 0 || published) && (
-        <p class="meta muted">
-          {meta.join(' · ')}
-          {meta.length > 0 && published && ' · '}
-          {published && <time datetime={published.toISOString()}>{formatShortDate(published)}</time>}
-        </p>
-      )
-    }
-    {
-      sourcesHref && (
-        <a href={sourcesHref} class="btn btn-sm sources">
-          See receipts<span class="visually-hidden"> for {title}</span>
-        </a>
-      )
-    }
+<li class:list={['video', { 'receipt-lift': receipt }]}>
+  <div class:list={['inner', { receipt }]}>
+    <a href={url} class="thumb-link" aria-label={linkLabel} {...linkAttrs}>
+      <Thumbnail id={id} title={title} sample={sample} eager={eager} />
+    </a>
+    <div class="body">
+      <h3><a href={url} {...linkAttrs}>{title}</a></h3>
+      {
+        (meta.length > 0 || published) && (
+          <p class="meta muted">
+            {meta.join(' · ')}
+            {meta.length > 0 && published && ' · '}
+            {published && <time datetime={published.toISOString()}>{formatShortDate(published)}</time>}
+          </p>
+        )
+      }
+      {
+        sourcesHref && (
+          <a href={sourcesHref} class="btn btn-sm sources">
+            See receipts<span class="visually-hidden"> for {title}</span>
+          </a>
+        )
+      }
+    </div>
   </div>
 </li>
 
@@ -57,7 +61,20 @@ const linkLabel = external ? `Watch "${title}" on YouTube` : `Receipts for "${ti
   .video {
     display: flex;
     flex-direction: column;
+  }
+
+  /* Fills the grid row, so receipts side by side end at the same height. */
+  .inner {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
     gap: 14px;
+  }
+
+  /* On a receipt: a dashed line between the thumbnail and the words. */
+  .receipt .body {
+    padding-top: 12px;
+    border-top: var(--rule);
   }
 
   .thumb-link {

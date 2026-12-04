@@ -212,32 +212,28 @@ a {
 /*
  * Stitching: a dashed seam just inside the edge of cards, buttons and the pill
  * label, like the stitches on a pocket. It's the text colour, faded, so it's
- * dark on white and light on green.
+ * dark on white and light on green. The inset is the gap between the seam and
+ * the solid border.
  */
 .card::before,
 .btn::before,
 .eyebrow::before {
   content: '';
   position: absolute;
-  inset: 5px;
+  inset: 3px;
   border: var(--stitch);
-  border-radius: calc(var(--radius) - 5px);
+  border-radius: calc(var(--radius) - 3px);
   opacity: var(--stitch-opacity);
   pointer-events: none;
 }
 
 .btn::before {
-  inset: 4px;
-  border-radius: calc(var(--radius-sm) - 4px);
-}
-
-.btn-sm::before {
-  inset: 3px;
-  border-radius: calc(var(--radius-sm) - 3px);
+  inset: 2px;
+  border-radius: calc(var(--radius-sm) - 2px);
 }
 
 .eyebrow::before {
-  inset: 3px;
+  inset: 2px;
   border-radius: 999px;
 }
 
@@ -286,4 +282,92 @@ a {
 
 .prose strong {
   font-weight: 700;
+}
+
+/*
+ * Receipts: white paper with a zigzag bottom edge, lifted off the page. Put
+ * .receipt on the paper and .receipt-lift on the element just around it. The
+ * zigzag is a mask, and a mask also cuts away the paper's own shadow, so the
+ * shadows go on the element around it.
+ */
+.receipt-lift {
+  position: relative;
+  /* drop-shadow follows the outline, teeth included: a fine edge all round. */
+  filter: drop-shadow(0 1px 1px rgba(17, 17, 17, 0.14)) drop-shadow(0 3px 4px rgba(17, 17, 17, 0.08));
+}
+
+/* The lift: two tilted shadows tucked under the bottom corners, so the corners look curled up off the page. */
+.receipt-lift::before,
+.receipt-lift::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  bottom: 14px;
+  width: 46%;
+  max-width: 300px;
+  height: 24px;
+  box-shadow: 0 12px 9px rgba(17, 17, 17, 0.26);
+}
+
+.receipt-lift::before {
+  left: 8px;
+  transform: rotate(-2.5deg);
+}
+
+.receipt-lift::after {
+  right: 8px;
+  transform: rotate(2.5deg);
+}
+
+.receipt {
+  /* The width of one tooth of the zigzag. Teeth are half as tall as they're wide. */
+  --tooth: 22px;
+  /* A dashed line across the receipt, between its parts. */
+  --rule: 2px dashed #cdcdcd;
+  /*
+   * The zigzag edge, as a mask: a strip of teeth along the bottom, and solid
+   * paper above it. Keeping the teeth in their own strip stops a hairline of
+   * paper showing under them on some screens.
+   */
+  --zigzag:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / var(--tooth)
+      calc(var(--tooth) / 2) repeat-x,
+    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--tooth) / 2 + 1px) no-repeat;
+
+  padding: 18px clamp(16px, 3vw, 24px) calc(20px + var(--tooth) / 2);
+  border-radius: 6px 6px 0 0;
+  background: var(--color-surface);
+  -webkit-mask: var(--zigzag);
+  mask: var(--zigzag);
+}
+
+/* High contrast mode drops backgrounds and shadows, so draw the receipt's outline instead. */
+@media (forced-colors: active) {
+  .receipt {
+    border: 1px solid CanvasText;
+    border-radius: 6px;
+    -webkit-mask: none;
+    mask: none;
+  }
+}
+
+/* On paper: plain boxes, no shadows. */
+@media print {
+  .receipt-lift {
+    break-inside: avoid;
+    filter: none;
+  }
+
+  .receipt-lift::before,
+  .receipt-lift::after {
+    display: none;
+  }
+
+  .receipt {
+    padding-bottom: 18px;
+    border: 1px solid #999;
+    border-radius: 6px;
+    -webkit-mask: none;
+    mask: none;
+  }
 }

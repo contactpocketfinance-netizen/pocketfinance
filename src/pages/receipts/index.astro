@@ -37,15 +37,18 @@ const sheets = (await getDatasheets()).map((sheet) => {
               sourcesHref={`/receipts/${sheet.id}`}
               sample={!sheet.data.videoId}
               eager={i < 3}
+              receipt
             />
           ))}
         </VideoGrid>
       ) : (
-        <div class="card empty">
-          <p>The first receipts arrive with the first videos.</p>
-          <a href={youtubeUrl} class="btn btn-primary" target="_blank" rel="noopener">
-            Watch on YouTube
-          </a>
+        <div class="receipt-lift">
+          <div class="receipt empty">
+            <p>The first receipts arrive with the first videos.</p>
+            <a href={youtubeUrl} class="btn btn-primary" target="_blank" rel="noopener">
+              Watch on YouTube
+            </a>
+          </div>
         </div>
       )
     }
@@ -73,7 +76,6 @@ const sheets = (await getDatasheets()).map((sheet) => {
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding: 28px;
     font-weight: 700;
   }
 </style>
