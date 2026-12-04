@@ -3,9 +3,9 @@
 export const prerender = false;
 
 import Base from '../layouts/Base.astro';
-import HeroArt from '../components/HeroArt.astro';
 import HeroTitle from '../components/HeroTitle.astro';
-import VideoGrid from '../components/VideoGrid.astro';
+import PocketVideo from '../components/PocketVideo.astro';
+import VideoCarousel from '../components/VideoCarousel.astro';
 import VideoCard from '../components/VideoCard.astro';
 import CommunityBand from '../components/CommunityBand.astro';
 import { site, youtubeUrl, youtubeVideosUrl } from '../site.config';
@@ -13,6 +13,8 @@ import { getLatestVideos } from '../lib/youtube';
 import { getSourcesPages } from '../lib/datasheets';
 
 const [feed, sourcesPages] = await Promise.all([getLatestVideos(), getSourcesPages()]);
+// The newest video goes in the pocket, and the ones before it in the row underneath.
+const [newest, ...earlier] = feed.videos;
 
 // Let browsers reuse the page for a few minutes.
 Astro.response.headers.set('Cache-Control', 'public, max-age=300');
@@ -31,16 +33,13 @@ const { eyebrow, intro } = site.hero;
         <a href="/receipts" class="btn">Check our receipts</a>
       </div>
     </div>
-    <div class="hero-art">
-      <HeroArt />
-    </div>
   </section>
 
-  <section class="container section" aria-labelledby="latest-title">
+  <section class="container section videos" aria-labelledby="videos-title">
     <div class="section-head">
       <div>
         {eyebrow && <p class="eyebrow videos-eyebrow">{eyebrow}</p>}
-        <h2 id="latest-title">Latest videos</h2>
+        <h2 id="videos-title">Catch Us On YouTube</h2>
         <p class="muted">A new money story every day.</p>
       </div>
       <a href={youtubeVideosUrl} class="btn" target="_blank" rel="noopener">All videos</a>
@@ -62,21 +61,26 @@ const { eyebrow, intro } = site.hero;
     }
 
     {
-      feed.videos.length > 0 ? (
-        <VideoGrid>
-          {feed.videos.map((v, i) => (
-            <VideoCard
-              id={v.id}
-              title={v.title}
-              url={v.url}
-              published={v.published}
-              views={v.views}
-              sample={v.sample}
-              eager={i < 3}
-              sourcesHref={sourcesPages.get(v.id)}
-            />
-          ))}
-        </VideoGrid>
+      newest ? (
+        <>
+          <PocketVideo video={newest} sourcesHref={sourcesPages.get(newest.id)} />
+          {earlier.length > 0 && (
+            <VideoCarousel title="Earlier uploads">
+              {earlier.map((v) => (
+                <VideoCard
+                  id={v.id}
+                  title={v.title}
+                  url={v.url}
+                  published={v.published}
+                  views={v.views}
+                  sample={v.sample}
+                  sourcesHref={sourcesPages.get(v.id)}
+                  level={4}
+                />
+              ))}
+            </VideoCarousel>
+          )}
+        </>
       ) : (
         <div class="card empty">
           {feed.status === 'live' ? (
@@ -100,19 +104,20 @@ const { eyebrow, intro } = site.hero;
 
 <style>
   .hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    align-items: center;
-    gap: 40px;
     padding-block: clamp(40px, 8vw, 96px) clamp(16px, 4vw, 40px);
   }
 
-  /* The headline's size follows this column's width (see HeroTitle.astro). */
+  /* The headline's size follows this box's width (see HeroTitle.astro). */
   .hero-copy {
     container-type: inline-size;
   }
 
-  /* "New videos every day": above the headline on wide screens, above "Latest videos" on phones. */
+  /* Close enough under the hero that the newest video starts to show on a laptop screen. */
+  .videos {
+    padding-top: clamp(32px, 5vw, 56px);
+  }
+
+  /* "New Uploads Daily": above the headline on wide screens, above "Catch Us On YouTube" on phones. */
   .videos-eyebrow {
     display: none;
   }
@@ -155,10 +160,6 @@ const { eyebrow, intro } = site.hero;
   }
 
   @media (max-width: 820px) {
-    .hero {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
     .hero-eyebrow {
       display: none;
     }
@@ -166,11 +167,6 @@ const { eyebrow, intro } = site.hero;
     .section-head .videos-eyebrow {
       display: inline-block;
       margin-bottom: 14px;
-    }
-
-    /* On phones the text comes first and the logo sits under the buttons. */
-    .hero-art {
-      justify-self: center;
     }
   }
 </style>

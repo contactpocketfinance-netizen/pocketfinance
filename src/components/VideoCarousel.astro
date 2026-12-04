@@ -1,0 +1,180 @@
+---
+/**
+ * A row of VideoCards that scrolls sideways: swipe it, scroll it with a
+ * trackpad, or use the arrow buttons, which show only when there are more
+ * cards than fit. Pass the cards in as children, newest first.
+ */
+interface Props {
+  /** The heading above the row. */
+  title: string;
+}
+
+const { title } = Astro.props;
+const id = `row-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+---
+
+<section class="carousel" aria-labelledby={id} data-carousel>
+  <div class="head">
+    <h3 id={id}>{title}</h3>
+    <div class="arrows" hidden>
+      <button type="button" class="btn arrow" data-step="-1" aria-label="Newer videos" aria-controls={`${id}-list`}>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+          <path d="M14.5 5.5 8 12l6.5 6.5"></path>
+        </svg>
+      </button>
+      <button type="button" class="btn arrow" data-step="1" aria-label="Older videos" aria-controls={`${id}-list`}>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+          <path d="M9.5 5.5 16 12l-6.5 6.5"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+  <ul class="track" id={`${id}-list`} role="list">
+    <slot />
+  </ul>
+</section>
+
+<script>
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  for (const carousel of document.querySelectorAll<HTMLElement>('[data-carousel]')) {
+    const track = carousel.querySelector<HTMLElement>('.track');
+    const arrows = carousel.querySelector<HTMLElement>('.arrows');
+    if (!track || !arrows) continue;
+    const buttons = [...arrows.querySelectorAll<HTMLButtonElement>('[data-step]')];
+
+    // Show the arrows only when the row is wider than its box, and grey out
+    // the one pointing past either end.
+    const update = () => {
+      const end = track.scrollWidth - track.clientWidth;
+      arrows.hidden = end < 2;
+      for (const button of buttons) {
+        const atEnd = Number(button.dataset.step) < 0 ? track.scrollLeft < 2 : track.scrollLeft > end - 2;
+        button.setAttribute('aria-disabled', String(atEnd));
+      }
+    };
+
+    // Move along by as many cards as are in view, so the next card lands where the first one was.
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        const cards = track.children;
+        if (button.getAttribute('aria-disabled') === 'true' || cards.length < 2) return;
+        const pitch = (cards[1] as HTMLElement).offsetLeft - (cards[0] as HTMLElement).offsetLeft;
+        const style = getComputedStyle(track);
+        const view = track.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        const gap = parseFloat(style.columnGap) || 0;
+        const perView = Math.max(1, Math.floor((view + gap) / pitch + 0.01));
+        track.scrollBy({
+          left: Number(button.dataset.step) * perView * pitch,
+          behavior: reduceMotion.matches ? 'auto' : 'smooth',
+        });
+      });
+    }
+
+    let queued = false;
+    track.addEventListener(
+      'scroll',
+      () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => {
+          queued = false;
+          update();
+        });
+      },
+      { passive: true },
+    );
+    // Also runs once straight away.
+    new ResizeObserver(update).observe(track);
+  }
+</script>
+
+<style>
+  .carousel {
+    margin-top: clamp(48px, 7vw, 72px);
+  }
+
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+
+  h3 {
+    font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+  }
+
+  .arrows {
+    display: flex;
+    gap: 10px;
+  }
+
+  .arrows[hidden] {
+    display: none;
+  }
+
+  .arrow {
+    width: 44px;
+    padding: 0;
+  }
+
+  .arrow svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .track {
+    /* How far the row reaches into the page's side margins: on phones, to the edge of the screen. */
+    --edge: var(--gutter);
+    --gap: 24px;
+    /* Three cards in view; two on tablets; one and a bit on phones (below). */
+    display: grid;
+    grid-auto-columns: calc((100% - 2 * var(--gap)) / 3);
+    grid-auto-flow: column;
+    gap: var(--gap);
+    margin: 0 calc(-1 * var(--edge));
+    /* Room round the cards for their shadows and the nudge when a thumbnail is hovered. */
+    padding: 6px var(--edge) 18px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--edge);
+    scrollbar-width: none;
+    list-style: none;
+    /* Cards fade out at the ends of the row rather than being cut off. */
+    -webkit-mask: linear-gradient(to right, transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent);
+    mask: linear-gradient(to right, transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent);
+  }
+
+  .track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .track > :global(li) {
+    scroll-snap-align: start;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .track {
+      scroll-behavior: smooth;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .track {
+      grid-auto-columns: calc((100% - var(--gap)) / 2);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .track {
+      --gap: 16px;
+      grid-auto-columns: 74%;
+    }
+  }
+</style>

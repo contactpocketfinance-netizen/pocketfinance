@@ -9,8 +9,8 @@ export default defineConfig({
   site: SITE_URL,
   trailingSlash: 'never',
   build: { format: 'file' },
-  // Runs on Cloudflare Workers. Only the home page renders on request (so the
-  // "Latest videos" grid stays fresh); every other page is built ahead of time.
+  // Runs on Cloudflare Workers. Only the home page renders on request (so its
+  // videos stay fresh); every other page is built ahead of time.
   adapter: cloudflare({
     // Optimise images at build time, so no Cloudflare Images binding is needed.
     imageService: 'compile',

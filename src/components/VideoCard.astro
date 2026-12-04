@@ -18,9 +18,12 @@ interface Props {
   eager?: boolean;
   /** Print the card on a receipt with a zigzag edge, as on the receipts list. */
   receipt?: boolean;
+  /** The title's heading level: 3, or 4 under another heading 3 (as in the row of earlier videos). */
+  level?: 3 | 4;
 }
 
-const { id, title, url, published, views, note, sourcesHref, sample, eager, receipt } = Astro.props;
+const { id, title, url, published, views, note, sourcesHref, sample, eager, receipt, level = 3 } = Astro.props;
+const Heading = level === 4 ? 'h4' : 'h3';
 const meta = [
   views !== undefined ? `${formatViews(views)} views` : undefined,
   note,
@@ -36,7 +39,7 @@ const linkLabel = external ? `Watch "${title}" on YouTube` : `Receipts for "${ti
       <Thumbnail id={id} title={title} sample={sample} eager={eager} />
     </a>
     <div class="body">
-      <h3><a href={url} {...linkAttrs}>{title}</a></h3>
+      <Heading class="title"><a href={url} {...linkAttrs}>{title}</a></Heading>
       {
         (meta.length > 0 || published) && (
           <p class="meta muted">
@@ -94,17 +97,17 @@ const linkLabel = external ? `Watch "${title}" on YouTube` : `Receipts for "${ti
     gap: 4px;
   }
 
-  h3 {
+  .title {
     font-size: 1.1rem;
     font-weight: 600;
     line-height: 1.3;
   }
 
-  h3 a {
+  .title a {
     text-decoration: none;
   }
 
-  h3 a:hover {
+  .title a:hover {
     text-decoration: underline;
   }
 
