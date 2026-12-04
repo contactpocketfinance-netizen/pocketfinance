@@ -79,32 +79,42 @@ function range({ claims }: Chapter): string {
       )
     }
 
-    {d.notice && <div class="card box prose" set:html={renderMarkdown(d.notice)} />}
+    {
+      d.notice && (
+        <div class="receipt-lift box">
+          <div class="receipt prose notice" set:html={renderMarkdown(d.notice)} />
+        </div>
+      )
+    }
 
     {
       (d.method || d.notes) && (
-        <section class="card box" aria-labelledby="method-title">
-          <h2 id="method-title">How we checked this</h2>
-          {d.method && <div class="prose" set:html={renderMarkdown(d.method)} />}
-          {d.notes && <div class="prose notes" set:html={renderMarkdown(d.notes)} />}
+        <section class="receipt-lift box" aria-labelledby="method-title">
+          <div class="receipt">
+            <h2 id="method-title">How we checked this</h2>
+            {d.method && <div class="prose" set:html={renderMarkdown(d.method)} />}
+            {d.notes && <div class="prose notes" set:html={renderMarkdown(d.notes)} />}
+          </div>
         </section>
       )
     }
 
-    <section class="card box" aria-labelledby="labels-title">
-      <h2 id="labels-title">What the labels mean</h2>
-      <dl class="labels">
-        {
-          labelsUsed.map((l) => (
-            <div>
-              <dt>
-                <LabelBadge label={l} />
-              </dt>
-              <dd>{claimLabels[l].meaning}</dd>
-            </div>
-          ))
-        }
-      </dl>
+    <section class="receipt-lift box" aria-labelledby="labels-title">
+      <div class="receipt">
+        <h2 id="labels-title">What the labels mean</h2>
+        <dl class="labels">
+          {
+            labelsUsed.map((l) => (
+              <div>
+                <dt>
+                  <LabelBadge label={l} />
+                </dt>
+                <dd>{claimLabels[l].meaning}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
     </section>
 
     <section class="claims-section" aria-labelledby="claims-title">
@@ -112,14 +122,16 @@ function range({ claims }: Chapter): string {
 
       {
         hasChapters && (
-          <nav class="card jump" aria-label="Chapters">
-            <ol role="list">
-              {chapters.map((c, i) => (
-                <li>
-                  <a href={`#chapter-${i}`}>{c.title}</a> <span>{range(c)}</span>
-                </li>
-              ))}
-            </ol>
+          <nav class="receipt-lift jump" aria-label="Chapters">
+            <div class="receipt">
+              <ol role="list">
+                {chapters.map((c, i) => (
+                  <li>
+                    <a href={`#chapter-${i}`}>{c.title}</a> <span>{range(c)}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
           </nav>
         )
       }
@@ -150,24 +162,26 @@ function range({ claims }: Chapter): string {
       }
     </section>
 
-    <aside class="card box closing">
-      <p class="fix">
-        Spotted a mistake? Tell us in{' '}
-        {
-          videoUrl ? (
-            <a href={videoUrl} target="_blank" rel="noopener">
-              the video’s comments
-            </a>
-          ) : (
-            'the video’s comments'
-          )
-        }{' '}
-        and we’ll correct this page.
-      </p>
-      <p class="muted">
-        This page and the video are general information, not financial advice. Everyone’s situation is different, so
-        talk to a qualified professional before making a big money decision.
-      </p>
+    <aside class="receipt-lift box closing">
+      <div class="receipt">
+        <p class="fix">
+          Spotted a mistake? Tell us in{' '}
+          {
+            videoUrl ? (
+              <a href={videoUrl} target="_blank" rel="noopener">
+                the video’s comments
+              </a>
+            ) : (
+              'the video’s comments'
+            )
+          }{' '}
+          and we’ll correct this page.
+        </p>
+        <p class="muted">
+          This page and the video are general information, not financial advice. Everyone’s situation is different,
+          so talk to a qualified professional before making a big money decision.
+        </p>
+      </div>
     </aside>
   </article>
 </Base>
@@ -214,9 +228,9 @@ function range({ claims }: Chapter): string {
     margin-top: 32px;
   }
 
+  /* The boxes above and below the claims are receipts too (see .receipt in global.css). */
   .box {
     margin-top: 24px;
-    padding: clamp(18px, 3vw, 26px);
   }
 
   .head + .box,
@@ -224,8 +238,11 @@ function range({ claims }: Chapter): string {
     margin-top: 32px;
   }
 
+  /* Like the claims' receipts: a dashed line under the heading. */
   .box h2 {
     margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: var(--rule);
     font-size: 1.3rem;
   }
 
@@ -244,7 +261,7 @@ function range({ claims }: Chapter): string {
     align-items: baseline;
     gap: 6px 14px;
     padding-block: 10px;
-    border-top: 2px solid var(--color-soft-line);
+    border-top: var(--rule);
   }
 
   .labels div:first-child {
@@ -267,7 +284,6 @@ function range({ claims }: Chapter): string {
 
   .jump {
     margin-top: 20px;
-    padding: clamp(16px, 3vw, 22px) clamp(18px, 3vw, 26px);
   }
 
   .jump ol {

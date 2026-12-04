@@ -17,7 +17,7 @@ const num = String(c.number).padStart(2, '0');
 const sourcesTitle = c.sourcesTitle ?? (c.sources.length === 1 ? 'Source' : 'Sources');
 ---
 
-<li class="claim" id={`claim-${c.number}`}>
+<li class="claim receipt-lift" id={`claim-${c.number}`}>
   <div class="receipt">
     <div class="top">
       <a class="num" href={`#claim-${c.number}`} aria-label={`Link to claim ${c.number}`}>{num}</a>
@@ -54,62 +54,9 @@ const sourcesTitle = c.sourcesTitle ?? (c.sources.length === 1 ? 'Source' : 'Sou
 </li>
 
 <style>
-  /*
-   * The shadows go on the list item rather than the receipt, because the zigzag
-   * is a mask on the receipt and a mask also cuts away the element's own shadow.
-   * drop-shadow follows the outline, teeth included, for a fine edge all round.
-   */
+  /* The paper, zigzag and shadows come from .receipt and .receipt-lift in global.css. */
   .claim {
-    position: relative;
     scroll-margin-top: 16px;
-    filter: drop-shadow(0 1px 1px rgba(17, 17, 17, 0.14)) drop-shadow(0 3px 4px rgba(17, 17, 17, 0.08));
-  }
-
-  /*
-   * The lift: two tilted shadows tucked under the bottom corners, so the corners
-   * look curled up off the page, like a receipt that's been in a pocket.
-   */
-  .claim::before,
-  .claim::after {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    bottom: 14px;
-    width: 46%;
-    max-width: 300px;
-    height: 24px;
-    box-shadow: 0 12px 9px rgba(17, 17, 17, 0.26);
-  }
-
-  .claim::before {
-    left: 8px;
-    transform: rotate(-2.5deg);
-  }
-
-  .claim::after {
-    right: 8px;
-    transform: rotate(2.5deg);
-  }
-
-  .receipt {
-    /* The width of one tooth of the zigzag. Teeth are half as tall as they're wide. */
-    --tooth: 22px;
-    --rule: 2px dashed #cdcdcd;
-    /*
-     * The zigzag edge, as a mask: a strip of teeth along the bottom, and solid
-     * paper above it. Keeping the teeth in their own strip stops a hairline of
-     * paper showing under them on some screens.
-     */
-    --zigzag:
-      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / var(--tooth)
-        calc(var(--tooth) / 2) repeat-x,
-      linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--tooth) / 2 + 1px) no-repeat;
-
-    padding: 16px clamp(16px, 3vw, 24px) calc(20px + var(--tooth) / 2);
-    border-radius: 6px 6px 0 0;
-    background: var(--color-surface);
-    -webkit-mask: var(--zigzag);
-    mask: var(--zigzag);
   }
 
   /* The claim someone followed a link to: pale green paper with a green bar down the side. */
@@ -191,36 +138,5 @@ const sourcesTitle = c.sourcesTitle ?? (c.sources.length === 1 ? 'Source' : 'Sou
   .source-note {
     color: var(--color-muted);
     font-style: italic;
-  }
-
-  /* High contrast mode drops backgrounds and shadows, so draw the receipt's outline instead. */
-  @media (forced-colors: active) {
-    .receipt {
-      border: 1px solid CanvasText;
-      border-radius: 6px;
-      -webkit-mask: none;
-      mask: none;
-    }
-  }
-
-  /* On paper: plain boxes, no shadows. */
-  @media print {
-    .claim {
-      break-inside: avoid;
-      filter: none;
-    }
-
-    .claim::before,
-    .claim::after {
-      display: none;
-    }
-
-    .receipt {
-      padding-bottom: 16px;
-      border: 1px solid #999;
-      border-radius: 6px;
-      -webkit-mask: none;
-      mask: none;
-    }
   }
 </style>
