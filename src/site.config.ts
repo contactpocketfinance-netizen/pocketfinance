@@ -20,9 +20,9 @@ export const site = {
   hero: {
     /**
      * Small label above the title, like the pill on the YouTube banner. On phones it sits
-     * above "Latest videos" instead. Leave empty for none.
+     * above "Catch Us On YouTube" instead. Leave empty for none.
      */
-    eyebrow: 'New videos every day',
+    eyebrow: 'New Uploads Daily',
     title: slogan,
     // Words in the title to highlight. Leave empty for no highlight.
     highlight: 'in your pocket.',
@@ -34,7 +34,7 @@ export const site = {
 
   youtube: {
     handle: '@PocketFinanceOfficial',
-    // What the "Latest videos" grid reads (YouTube Studio > Settings > Channel > Advanced settings).
+    // Where the home page gets its videos (YouTube Studio > Settings > Channel > Advanced settings).
     channelId: 'UCcd3SnAwP2FgmAnmKzfRRcg',
   },
 
@@ -45,8 +45,8 @@ export const site = {
     text: 'Talk through the money news with other viewers between videos.',
   },
 
-  /** How many videos the home page shows. */
-  latestCount: 6,
+  /** How many videos the home page shows: the newest in the pocket, the rest in the row under it. */
+  latestCount: 10,
 
   disclaimer:
     "Pocket Finance is for education only and isn't financial advice. We never tell anyone to buy or sell anything.",
