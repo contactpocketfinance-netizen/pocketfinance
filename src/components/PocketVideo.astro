@@ -8,7 +8,8 @@
  * - while it's pressed on a touch screen,
  * - while one of its links has keyboard focus (Tab).
  *
- * Its title, views, date and buttons sit beside it, or under it on phones.
+ * It sits in the middle of the page, with its title, views, date and buttons
+ * under it.
  *
  * The pocket is drawn here in units: about one unit to a pixel when it's at
  * its widest on a laptop, and it all scales with the page. The numbers under
@@ -43,8 +44,8 @@ const EAR_RISE = 34;
 /** How much lower the opening is in the middle than at the ears. */
 const DIP = 12;
 /** How far the pocket's sides go below the video, and how much further the point at the bottom goes. */
-const BELOW = 14;
-const POINT = 70;
+const BELOW = 130;
+const POINT = 140;
 /** How round the bottom corners and the point are. */
 const CORNER = 26;
 const POINT_ROUND = 34;
@@ -241,16 +242,19 @@ const meta = video.views !== undefined ? `${formatViews(video.views)} views` : u
 </script>
 
 <style>
+  /* The pocket in the middle of the page, and the words centred under it. */
   .feature {
     display: grid;
-    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-    align-items: center;
-    gap: clamp(28px, 4vw, 56px);
+    justify-items: center;
+    gap: clamp(16px, 2.5vw, 24px);
+    text-align: center;
   }
 
   .pocket {
     position: relative;
     display: block;
+    width: 100%;
+    max-width: 700px;
     aspect-ratio: var(--ratio);
     /* A long press shouldn't select anything or open the phone's menu. */
     -webkit-user-select: none;
@@ -362,22 +366,15 @@ const meta = video.views !== undefined ? `${formatViews(video.views)} views` : u
     font-size: 0.95rem;
   }
 
+  .info {
+    max-width: 36em;
+  }
+
   .actions {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 12px;
     margin-top: 22px;
-  }
-
-  /* Stacked, once side by side would make the video no bigger than the cards in the row below. */
-  @media (max-width: 900px) {
-    .feature {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 20px;
-    }
-
-    .pocket {
-      max-width: 600px;
-    }
   }
 </style>
