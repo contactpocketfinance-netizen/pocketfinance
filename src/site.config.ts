@@ -45,8 +45,8 @@ export const site = {
     text: 'Talk through the money news with other viewers between videos.',
   },
 
-  /** How many videos the home page shows: the newest in the pocket, the rest in the row under it. */
-  latestCount: 10,
+  /** How many videos the home page shows, newest first, each in its own pocket. */
+  latestCount: 6,
 
   disclaimer:
     "Pocket Finance is for education only and isn't financial advice. We never tell anyone to buy or sell anything.",

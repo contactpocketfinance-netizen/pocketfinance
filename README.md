@@ -2,7 +2,7 @@
 
 The site for the Pocket Finance YouTube channel, at **pocketfinance.online**.
 
-- **Home page:** what the channel is, the newest video tucked into a pocket like the one in the logo, and the earlier ones in a row underneath (read from YouTube automatically).
+- **Home page:** what the channel is, and its latest videos, newest first, each tucked into its own pocket like the one in the logo, with its title and buttons on the front (read from YouTube automatically).
 - **Receipts** (`/receipts`): one page per video listing every claim it makes, in order, each on its own receipt with a label and the source behind it. Old `/sources` links redirect there.
 
 Built with [Astro](https://astro.build) and hosted on **Cloudflare Workers** (free plan). Every push to the `main` branch on GitHub goes live automatically within a couple of minutes.
@@ -16,8 +16,8 @@ Built with [Astro](https://astro.build) and hosted on **Cloudflare Workers** (fr
 | Site name, slogan (and the words that take turns in it), description, home page text, YouTube channel, community link, disclaimer | `src/site.config.ts` |
 | Colors, fonts, corner rounding, shadows | the tokens at the top of `src/styles/global.css` |
 | Logo, favicons, link-preview image | replace the file in `brand/` (same name), then run `npm run brand` |
-| The pocket around the newest video (how much of the video shows, how far it lifts, the pocket's shape) | the numbers under "The pocket" in `src/components/PocketVideo.astro` |
-| The row of earlier videos (how many cards are in view) | `src/components/VideoCarousel.astro` |
+| The pockets the videos sit in (how much of each video shows, how far it lifts, the pocket's shape, the room for the words on the front) | the numbers under "The pocket" in `src/components/PocketVideo.astro` |
+| How many videos the home page shows | `latestCount` in `src/site.config.ts` |
 | How the headline's words change (speed, motion) | `src/components/HeroTitle.astro` |
 | Claim labels ("Sourced", "Quote", "Expected", "Our view"...) and what they mean | `claimLabels` in `src/site.config.ts` |
 | How a receipts page looks | `src/pages/receipts/[id].astro`, and `src/components/ClaimCard.astro` for each claim |
@@ -58,7 +58,7 @@ Text fields take simple Markdown: `**bold**`, `*italic*`, `[link text](https://.
 
 ## How the videos on the home page work
 
-The home page reads the channel's public YouTube feed (no API key needed): the newest long-form uploads, without Shorts. The newest one goes in the pocket and the rest in the row under it; `latestCount` in `src/site.config.ts` sets how many there are in all. Cloudflare keeps a copy of the feed for about 15 minutes, so a new upload appears on the site within about a quarter of an hour, with no rebuild. Until the channel has a public video, the page says the first video is on its way; if YouTube's feed is down, it shows a "Watch on YouTube" button instead of the videos.
+The home page reads the channel's public YouTube feed (no API key needed): the newest long-form uploads, without Shorts. Each one goes in its own pocket, newest first: three across on a laptop, two on a tablet and one on a phone. `latestCount` in `src/site.config.ts` sets how many there are. Cloudflare keeps a copy of the feed for about 15 minutes, so a new upload appears on the site within about a quarter of an hour, with no rebuild. Until the channel has a public video, the page says the first video is on its way; if YouTube's feed is down, it shows a "Watch on YouTube" button instead of the videos.
 
 ## Running it on your computer
 
