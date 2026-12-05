@@ -73,8 +73,7 @@ iframe {
 
 h1,
 h2,
-h3,
-h4 {
+h3 {
   font-family: var(--font-display);
   font-weight: var(--weight-display);
   line-height: 1.1;

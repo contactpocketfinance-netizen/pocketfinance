@@ -1,19 +1,18 @@
 ---
 /**
- * The newest video, tucked into the pocket from the logo. The video sits where
- * the bill is in the logo, between the back and the front of the pocket, and
+ * One video in its own pocket, for the grid on the home page. The video sits
+ * between the back and the front of the pocket, like the bill in the logo, and
  * lifts a little way out:
  *
- * - while the mouse pointer is over it (or over its title or Watch button),
- * - while it's pressed on a touch screen,
- * - while one of its links has keyboard focus (Tab).
+ * - while the mouse pointer is over the card,
+ * - while the pocket is pressed on a touch screen,
+ * - while one of its buttons has keyboard focus (Tab).
  *
- * It sits in the middle of the page, with its title, views, date and buttons
- * under it.
+ * The title, views, date and buttons are printed on the front of the pocket.
  *
- * The pocket is drawn here in units: about one unit to a pixel when it's at
- * its widest on a laptop, and it all scales with the page. The numbers under
- * "The pocket" change how it looks.
+ * The pocket is drawn here in units, about one unit to a pixel with three
+ * cards across a laptop screen. The drawing and the words scale together with
+ * the card. The numbers under "The pocket" change how it looks.
  */
 import Thumbnail from './Thumbnail.astro';
 import { formatShortDate, formatViews } from '../lib/format';
@@ -23,34 +22,40 @@ interface Props {
   video: Video;
   /** Link to the video's receipts page, if it has one. */
   sourcesHref?: string;
+  /** Load the thumbnail straight away: for the cards near the top of the page. */
+  eager?: boolean;
 }
 
-const { video, sourcesHref } = Astro.props;
+const { video, sourcesHref, eager = false } = Astro.props;
 
 // --- The pocket ---
 /** The video's width. It's 16:9. */
-const VIDEO_W = 560;
+const VIDEO_W = 300;
 /** How much of the video shows above the pocket, as a share of its height (where the opening dips lowest). */
 const SHOWING = 0.95;
 /** How far the video lifts out, as a share of its height. */
 const LIFT = 0.1;
 /** Room between each side of the video and the pocket's outline. */
-const SIDE = 38;
+const SIDE = 20;
 /** Width of the black outline. The line along the opening is a little thinner. */
-const LINE = 8;
+const LINE = 4.5;
 /** The top corners of the pocket: the round "ears" either side of the opening, and how far they rise above it. */
-const EAR = 24;
-const EAR_RISE = 34;
+const EAR = 13;
+const EAR_RISE = 17;
 /** How much lower the opening is in the middle than at the ears. */
-const DIP = 12;
-/** How far the pocket's sides go below the video, and how much further the point at the bottom goes. */
-const BELOW = 130;
-const POINT = 140;
-/** How round the bottom corners and the point are. */
-const CORNER = 26;
-const POINT_ROUND = 34;
+const DIP = 6;
+/** How far the pocket's sides go below the video. The words go in this part. */
+const BELOW = 160;
+/** The bottom is flat, with its corners cut off: how far in from the sides the flat part starts, and how far below the sides it is. */
+const CUT = 95;
+const DROP = 38;
+/** How round the corners are where the sides meet the cut corners, and where those meet the flat bottom. */
+const CORNER = 28;
+const BOTTOM_ROUND = 20;
 /** How far the stitching runs inside the outline and below the opening. */
-const STITCH = 11;
+const STITCH = 7;
+/** Room between the stitching and the words. */
+const PADDING = 10;
 
 // --- Working out the shapes ---
 // The video's top left corner is at 0 0, and the pocket's outline runs from x = 0 to x = width.
@@ -60,7 +65,6 @@ interface Corner {
   /** Where the rounding starts (on the edge coming in) and ends (on the edge going out). */
   from: Point;
   to: Point;
-  centre: Point;
   r: number;
 }
 
@@ -82,11 +86,9 @@ function roundCorners(points: readonly Point[], radii: readonly number[], inset 
     const angle = Math.acos(-(inDir[0] * outDir[0] + inDir[1] * outDir[1]));
     const r = radii[i]!;
     const along = r / Math.tan(angle / 2);
-    const start: Point = [p[0] - inDir[0] * along, p[1] - inDir[1] * along];
     return {
-      from: [start[0] + inNormal[0] * inset, start[1] + inNormal[1] * inset],
+      from: [p[0] - inDir[0] * along + inNormal[0] * inset, p[1] - inDir[1] * along + inNormal[1] * inset],
       to: [p[0] + outDir[0] * along + outNormal[0] * inset, p[1] + outDir[1] * along + outNormal[1] * inset],
-      centre: [start[0] + inNormal[0] * r, start[1] + inNormal[1] * r],
       r: r - inset,
     };
   });
@@ -108,80 +110,88 @@ const width = VIDEO_W + 2 * SIDE;
 const middle = width / 2;
 const openingY = SHOWING * VIDEO_H - DIP; // the opening's ends, at the ears
 const top = openingY - EAR_RISE;
-const bottom = VIDEO_H + BELOW;
+const bottom = VIDEO_H + BELOW; // where the sides end
+const flat = bottom + DROP; // the flat bottom
 
-// Clockwise from the top left: the corners of the pocket, and the point at the bottom.
+// Clockwise from the top left: the ears, then the corners along the bottom.
 const points: Point[] = [
   [0, top],
   [width, top],
   [width, bottom],
-  [middle, bottom + POINT],
+  [width - CUT, flat],
+  [CUT, flat],
   [0, bottom],
 ];
-const radii = [EAR, EAR, CORNER, POINT_ROUND, CORNER];
+const radii = [EAR, EAR, CORNER, BOTTOM_ROUND, BOTTOM_ROUND, CORNER];
 const edge = roundCorners(points, radii);
 const seam = roundCorners(points, radii, STITCH);
+// The corners after the top left one, clockwise (top right, then along the bottom), and the other way round.
+const clockwise = points.map((_, i) => i).slice(1);
+const anticlockwise = [...clockwise].reverse();
 
 // The opening: a curve from ear to ear (from wherever the path is to toX), lowest in the middle.
 const curve = (y: number, toX: number) => `Q${num(middle)} ${num(y + 2 * DIP)} ${num(toX)} ${num(y)}`;
 
 // The whole pocket, which shows behind the video: the inside and the top edge.
-const backPath = `M${at(edge[0]!.to)}${[1, 2, 3, 4, 0].map((i) => `L${at(edge[i]!.from)}${arc(edge[i]!)}`).join('')}Z`;
-// The front's outline: from the top of the left ear, down and round the point, up to the top of the right ear.
-const frontLine = `M${at(edge[0]!.to)}${arc(edge[0]!, true)}${[4, 3, 2, 1]
+const backPath = `M${at(edge[0]!.to)}${[...clockwise, 0].map((i) => `L${at(edge[i]!.from)}${arc(edge[i]!)}`).join('')}Z`;
+// The front's outline: from the top of the left ear, down and round the bottom, up to the top of the right ear.
+const frontLine = `M${at(edge[0]!.to)}${arc(edge[0]!, true)}${anticlockwise
   .map((i) => `L${at(edge[i]!.to)}${arc(edge[i]!, true)}`)
   .join('')}`;
 // The front itself: that outline, closed along the opening.
 const frontPath = `${frontLine}V${num(openingY)}${curve(openingY, EAR)}Z`;
 const openingPath = `M${num(EAR)} ${num(openingY)}${curve(openingY, width - EAR)}`;
-// The stitching: down the sides and round the point just inside the outline, and back along under the opening.
+// The stitching: down the sides and round the bottom just inside the outline, and back along under the opening.
 const hemY = openingY + STITCH;
-const stitchPath = `M${num(STITCH)} ${num(hemY)}${[4, 3, 2]
+const stitchPath = `M${num(STITCH)} ${num(hemY)}${anticlockwise
+  .slice(0, -1)
   .map((i) => `L${at(seam[i]!.to)}${arc(seam[i]!, true)}`)
   .join('')}L${num(width - STITCH)} ${num(hemY)}H${num(width - EAR)}${curve(hemY, EAR)}Z`;
 
 // The drawing's box: room above the video for it to lift, and round the outline for its width and the shadow.
-const tip = edge[3]!;
 const box = {
   x: -(LINE / 2 + 4),
   y: -Math.ceil(LIFT * VIDEO_H + 8),
   right: width + LINE / 2 + 4,
-  bottom: Math.ceil(tip.centre[1] + tip.r + LINE / 2 + 10),
+  bottom: Math.ceil(flat + LINE / 2 + 10),
 };
 const boxW = box.right - box.x;
 const boxH = box.bottom - box.y;
+const viewBox = `${num(box.x)} ${num(box.y)} ${num(boxW)} ${num(boxH)}`;
+
+// Where the words go: under the stitching along the opening (lowest in the middle), between the stitching
+// down the sides, and down to where the sides end.
+const words = {
+  top: hemY + DIP + PADDING,
+  side: STITCH + PADDING,
+  bottom: bottom + PADDING / 2,
+};
+
 const percent = (v: number) => `${num(v * 100)}%`;
-const pocketStyle = [
+const style = [
   `--ratio: ${num(boxW)} / ${num(boxH)}`,
   `--x: ${percent((SIDE - box.x) / boxW)}`,
   `--y: ${percent(-box.y / boxH)}`,
   `--w: ${percent(VIDEO_W / boxW)}`,
   `--lift: -${percent(LIFT)}`,
+  `--words-top: ${percent((words.top - box.y) / boxH)}`,
+  `--words-side: ${percent((words.side - box.x) / boxW)}`,
+  `--words-bottom: ${percent((box.bottom - words.bottom) / boxH)}`,
 ].join('; ');
-const viewBox = `${num(box.x)} ${num(box.y)} ${num(boxW)} ${num(boxH)}`;
 
-// --- The words beside it ---
+// --- The words on the front ---
 const meta = video.views !== undefined ? `${formatViews(video.views)} views` : undefined;
 ---
 
-<div class="feature">
-  {/* The pocket links to the video too, for the mouse; keyboards and screen readers use the title and button. */}
-  <a
-    class="pocket"
-    href={video.url}
-    target="_blank"
-    rel="noopener"
-    tabindex="-1"
-    aria-hidden="true"
-    style={pocketStyle}
-    data-pocket
-  >
+<li class="pocket-card" style={style}>
+  {/* The pocket links to the video for the mouse and touch; keyboards and screen readers use the buttons. */}
+  <a class="pocket" href={video.url} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" data-pocket>
     <svg class="back" viewBox={viewBox} focusable="false">
       <path class="inside" d={backPath} stroke-width={LINE}></path>
     </svg>
     <div class="slot">
       <div class="video">
-        <Thumbnail id={video.id} title={video.title} sample={video.sample} eager />
+        <Thumbnail id={video.id} title={video.title} sample={video.sample} eager={eager} />
       </div>
     </div>
     <svg class="front" viewBox={viewBox} focusable="false">
@@ -192,30 +202,30 @@ const meta = video.views !== undefined ? `${formatViews(video.views)} views` : u
     </svg>
   </a>
 
-  <div class="info">
-    <p class="kicker">Latest upload</p>
-    <h3 class="title">
-      <a href={video.url} class="to-video" target="_blank" rel="noopener">{video.title}</a>
-    </h3>
-    <p class="meta muted">
+  <div class="words">
+    <h3 class="title">{video.title}</h3>
+    <p class="meta">
       {meta}
       {meta && ' · '}
       <time datetime={video.published.toISOString()}>{formatShortDate(video.published)}</time>
     </p>
     <div class="actions">
-      <a href={video.url} class="btn btn-primary to-video" target="_blank" rel="noopener">
-        Watch on YouTube<span class="visually-hidden">: {video.title}</span>
+      <a href={video.url} class="btn" target="_blank" rel="noopener">
+        <svg class="play" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.2-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6Z"></path>
+        </svg>
+        Watch<span class="visually-hidden"> "{video.title}" on YouTube</span>
       </a>
       {
         sourcesHref && (
-          <a href={sourcesHref} class="btn">
+          <a href={sourcesHref} class="btn btn-secondary">
             See receipts<span class="visually-hidden"> for {video.title}</span>
           </a>
         )
       }
     </div>
   </div>
-</div>
+</li>
 
 <script>
   // Touch screens: the video comes out while a finger is held on the pocket
@@ -242,20 +252,20 @@ const meta = video.views !== undefined ? `${formatViews(video.views)} views` : u
 </script>
 
 <style>
-  /* The pocket in the middle of the page, and the words centred under it. */
-  .feature {
-    display: grid;
-    justify-items: center;
-    gap: clamp(16px, 2.5vw, 24px);
-    text-align: center;
+  /* The card is the drawing's box, and the words are sized to its width. It's never wider than 360 pixels. */
+  .pocket-card {
+    position: relative;
+    justify-self: center;
+    width: 100%;
+    max-width: 360px;
+    aspect-ratio: var(--ratio);
+    container-type: inline-size;
   }
 
   .pocket {
-    position: relative;
+    position: absolute;
+    inset: 0;
     display: block;
-    width: 100%;
-    max-width: 700px;
-    aspect-ratio: var(--ratio);
     /* A long press shouldn't select anything or open the phone's menu. */
     -webkit-user-select: none;
     user-select: none;
@@ -280,19 +290,26 @@ const meta = video.views !== undefined ? `${formatViews(video.views)} views` : u
   }
 
   .video {
+    /* Smaller corners on the thumbnail, to suit the smaller video. */
+    --radius: 10px;
     position: relative;
     transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
   .pocket.lifted .video,
-  .feature:has(:focus-visible) .video {
+  .pocket-card:has(:focus-visible) .video {
     transform: translateY(var(--lift));
   }
 
   @media (hover: hover) {
-    .pocket:hover .video,
-    .feature:has(.to-video:hover) .video {
+    .pocket-card:hover .video {
       transform: translateY(var(--lift));
+    }
+
+    .pocket:hover ~ .words .title {
+      text-decoration: underline;
+      text-decoration-thickness: 0.08em;
+      text-underline-offset: 0.12em;
     }
   }
 
@@ -332,49 +349,72 @@ const meta = video.views !== undefined ? `${formatViews(video.views)} views` : u
   .stitch {
     fill: none;
     stroke: var(--color-primary-ink);
-    stroke-width: 2.5;
-    stroke-dasharray: 8 6;
+    stroke-width: 2;
+    stroke-dasharray: 6 4.5;
     stroke-linecap: round;
     stroke-opacity: 0.6;
   }
 
-  .kicker {
-    color: var(--color-muted);
-    font-family: var(--font-display);
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+  /*
+   * The words, printed on the front. Black, for contrast with the green. Clicks
+   * on them go through to the pocket, except on the buttons.
+   */
+  .words {
+    position: absolute;
+    inset: var(--words-top) var(--words-side) var(--words-bottom);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: var(--color-ink);
+    text-align: center;
+    pointer-events: none;
   }
 
+  .words a {
+    pointer-events: auto;
+  }
+
+  /* Up to three lines; a longer title ends in "…". */
   .title {
-    margin-top: 8px;
-    font-size: clamp(1.45rem, 2.6vw, 2rem);
-    line-height: 1.15;
-  }
-
-  .title a {
-    text-decoration: none;
-  }
-
-  .title a:hover {
-    text-decoration: underline;
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: clamp(1rem, 6cqi, 1.35rem);
+    line-height: 1.18;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
   }
 
   .meta {
-    margin-top: 10px;
-    font-size: 0.95rem;
-  }
-
-  .info {
-    max-width: 36em;
+    margin-top: 0.35em;
+    font-size: clamp(0.8rem, 4.3cqi, 0.95rem);
+    font-weight: 500;
   }
 
   .actions {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 12px;
-    margin-top: 22px;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 10px;
+  }
+
+  .actions .btn {
+    min-height: 0;
+    padding: 0.45em 1em;
+    font-size: clamp(0.85rem, 4.6cqi, 1rem);
+  }
+
+  /* Black, so it shows against the green as well as the buttons do. */
+  .actions .btn:focus-visible {
+    outline-color: var(--color-ink);
+  }
+
+  .play {
+    width: 1em;
+    height: 1em;
+    margin-left: -0.15em;
+    fill: currentColor;
   }
 </style>

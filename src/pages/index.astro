@@ -5,16 +5,12 @@ export const prerender = false;
 import Base from '../layouts/Base.astro';
 import HeroTitle from '../components/HeroTitle.astro';
 import PocketVideo from '../components/PocketVideo.astro';
-import VideoCarousel from '../components/VideoCarousel.astro';
-import VideoCard from '../components/VideoCard.astro';
 import CommunityBand from '../components/CommunityBand.astro';
 import { site, youtubeUrl, youtubeVideosUrl } from '../site.config';
 import { getLatestVideos } from '../lib/youtube';
 import { getSourcesPages } from '../lib/datasheets';
 
 const [feed, sourcesPages] = await Promise.all([getLatestVideos(), getSourcesPages()]);
-// The newest video goes in the pocket, and the ones before it in the row underneath.
-const [newest, ...earlier] = feed.videos;
 
 // Let browsers reuse the page for a few minutes.
 Astro.response.headers.set('Cache-Control', 'public, max-age=300');
@@ -61,26 +57,12 @@ const { eyebrow, intro } = site.hero;
     }
 
     {
-      newest ? (
-        <>
-          <PocketVideo video={newest} sourcesHref={sourcesPages.get(newest.id)} />
-          {earlier.length > 0 && (
-            <VideoCarousel title="Earlier uploads">
-              {earlier.map((v) => (
-                <VideoCard
-                  id={v.id}
-                  title={v.title}
-                  url={v.url}
-                  published={v.published}
-                  views={v.views}
-                  sample={v.sample}
-                  sourcesHref={sourcesPages.get(v.id)}
-                  level={4}
-                />
-              ))}
-            </VideoCarousel>
-          )}
-        </>
+      feed.videos.length > 0 ? (
+        <ul class="pockets" role="list" style={`--count: ${feed.videos.length}`}>
+          {feed.videos.map((video, i) => (
+            <PocketVideo video={video} sourcesHref={sourcesPages.get(video.id)} eager={i < 3} />
+          ))}
+        </ul>
       ) : (
         <div class="card empty">
           {feed.status === 'live' ? (
@@ -112,7 +94,7 @@ const { eyebrow, intro } = site.hero;
     container-type: inline-size;
   }
 
-  /* Close enough under the hero that the newest video starts to show on a laptop screen. */
+  /* Close enough under the hero that the newest videos start to show on a laptop screen. */
   .videos {
     padding-top: clamp(32px, 5vw, 56px);
   }
@@ -133,6 +115,22 @@ const { eyebrow, intro } = site.hero;
     flex-wrap: wrap;
     gap: 14px;
     margin-top: 30px;
+  }
+
+  /*
+   * Newest first: three pockets across on a laptop, two on a tablet, one on a
+   * phone. A pocket is 280 to 360 pixels wide (see PocketVideo.astro), and
+   * while there are only one or two videos they sit in the middle.
+   */
+  .pockets {
+    --across: clamp(20px, 3vw, 32px);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: clamp(28px, 4vw, 44px) var(--across);
+    max-width: calc(var(--count) * 360px + (var(--count) - 1) * var(--across));
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
   }
 
   .dev-note {
