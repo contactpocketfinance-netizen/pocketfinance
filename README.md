@@ -21,7 +21,7 @@ Built with [Astro](https://astro.build) and hosted on **Cloudflare Workers** (fr
 | How the headline's words change (speed, motion) | `src/components/HeroTitle.astro` |
 | Claim labels ("Sourced", "Quote", "Expected", "Our view"...) and what they mean | `claimLabels` in `src/site.config.ts` |
 | How a receipts page looks | `src/pages/receipts/[id].astro`, and `src/components/ClaimCard.astro` for each claim |
-| The receipt look (white paper, zigzag edge, lifted shadow) | the "Receipts" section in `src/styles/global.css`; `--tooth` sets the size of the zigzag |
+| The receipt look (white paper, zigzag edge, lifted shadow) | the "Receipts" section in `src/styles/global.css`; `--tooth` and `--tooth-depth` set how wide and how deep the zigzag's teeth are |
 | The stitching on cards and buttons | the "Stitching" section and the `--stitch` tokens in `src/styles/global.css` |
 
 ### Brand
