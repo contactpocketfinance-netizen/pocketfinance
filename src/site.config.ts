@@ -20,7 +20,7 @@ export const site = {
   hero: {
     /**
      * Small label above the title, like the pill on the YouTube banner. On phones it sits
-     * above "Catch Us On YouTube" instead. Leave empty for none.
+     * above "Fresh Out of the Pocket" instead. Leave empty for none.
      */
     eyebrow: 'New Uploads Daily',
     title: slogan,
@@ -47,6 +47,14 @@ export const site = {
 
   /** How many videos the home page shows, newest first, each in its own pocket. */
   latestCount: 6,
+  /**
+   * Each pocket says when its video came out ("Today", "Yesterday", "Wednesday"),
+   * counted in the visitor's own time zone. This is the time zone the page uses
+   * until their browser takes over.
+   */
+  timeZone: 'America/New_York',
+  /** The newest video gets a "New" stamp on its pocket for this many days. */
+  newForDays: 7,
 
   disclaimer: "Pocket Finance explains the money news. It isn't financial advice.",
 } as const;

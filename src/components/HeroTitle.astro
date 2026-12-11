@@ -5,7 +5,8 @@
  * highlighted. The words and the highlight are set in src/site.config.ts.
  *
  * - Each new word rolls up into place. The words all share one spot, as wide
- *   as the longest, so the rest of the headline never moves.
+ *   as the word showing. The headline is centred, so it slides gently to stay
+ *   centred when the next word is longer or shorter.
  * - The first word is the one the slogan is written with. It's what shows
  *   before the script runs, and what screen readers and search engines read.
  *   The other words are drawn by CSS (from data-word), so they aren't page text.
@@ -54,8 +55,15 @@ const stuck = rest.match(/^\S*/)?.[0] ?? '';
     let current = 0;
     let timer = 0;
 
+    // The spot is given the width of the word showing, in em so that it keeps up if
+    // the headline's size changes. Changing the width slides the line (see the CSS).
+    const fit = (word: HTMLElement) => {
+      box.style.width = `${word.scrollWidth / parseFloat(getComputedStyle(box).fontSize)}em`;
+    };
+
     const show = (next: number) => {
       if (next === current) return;
+      fit(words[next]);
       // The word that left last time goes back below, ready for its next turn.
       for (const word of words) word.classList.remove('is-off');
       words[current].classList.replace('is-on', 'is-off');
@@ -78,6 +86,8 @@ const stuck = rest.match(/^\S*/)?.[0] ?? '';
 
     update();
     reduceMotion.addEventListener('change', update);
+    // Measured once the headline's font has loaded, so the first change can slide.
+    document.fonts.ready.then(() => fit(words[current]));
   }
 </script>
 
@@ -94,12 +104,17 @@ const stuck = rest.match(/^\S*/)?.[0] ?? '';
   .swap {
     display: inline-grid;
     /* The words roll through a window the height of the line, with room below
-       for the tails of letters like g and y. */
-    clip-path: inset(0 -0.1em -0.1em);
+       for the tails of letters like g and y. The window is open on the right,
+       so a longer word isn't cut off while the line makes room for it. */
+    clip-path: inset(0 -100vw -0.1em -0.1em);
+    transition: width 0.5s ease;
   }
 
   .word {
     grid-area: 1 / 1;
+    justify-self: start;
+    /* Only the word showing takes up room, so the line is centred on it. */
+    width: 0;
     white-space: nowrap;
     /* Waiting below, out of sight. */
     opacity: 0;
@@ -120,6 +135,7 @@ const stuck = rest.match(/^\S*/)?.[0] ?? '';
   }
 
   .word.is-on {
+    width: auto;
     opacity: 1;
     transform: none;
   }
@@ -130,6 +146,7 @@ const stuck = rest.match(/^\S*/)?.[0] ?? '';
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .swap,
     .word.is-on,
     .word.is-off {
       transition: none;
