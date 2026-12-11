@@ -57,17 +57,18 @@ export const youtubeSubscribeUrl = `${youtubeUrl}?sub_confirmation=1`;
 export const youtubeVideosUrl = `${youtubeUrl}/videos`;
 
 /**
- * The labels a claim on a receipts page can carry. The key is what goes in the
- * datasheet file; `name` and `meaning` are what readers see.
+ * The stamps a claim on a receipts page can carry. The key is what goes in the
+ * datasheet file; `name` is the word on the stamp and `meaning` is what tapping
+ * the stamp, and the fine print at the end of the page, say it means.
  */
 export const claimLabels = {
-  sourced: { name: 'Sourced', meaning: 'The fact comes from the source linked under it.' },
-  quote: { name: 'Quote', meaning: 'Someone’s exact words, checked against the source.' },
-  reported: { name: 'Reported', meaning: 'What someone said, as a news outlet reported it or in our own words.' },
-  expected: { name: 'Expected', meaning: 'A forecast or market expectation at the time we published. It can change.' },
-  calculation: { name: 'Our calculation', meaning: 'A number we worked out from sourced figures. The working is shown.' },
-  example: { name: 'Example', meaning: 'A simplified illustration of how something works, not a real figure.' },
-  view: { name: 'Our view', meaning: `${site.host}’s reading of the evidence, not a measured fact.` },
+  sourced: { name: 'On record', meaning: 'Straight from the source linked on its receipt.' },
+  quote: { name: 'In their words', meaning: 'Exactly what someone said or wrote, copied from the source.' },
+  reported: { name: 'News report', meaning: 'What someone said, as a news outlet reported it, or summed up in our own words.' },
+  expected: { name: 'Forecast', meaning: 'What’s expected to happen, as of the day we checked. It can change.' },
+  calculation: { name: 'Our math', meaning: 'We did the math ourselves from sourced figures. The working is shown.' },
+  example: { name: 'For example', meaning: 'A made-up example to show how something works, not a real figure.' },
+  view: { name: `${site.host}’s take`, meaning: `${site.host}’s reading of the evidence, not a measured fact.` },
 } as const;
 
 export type ClaimLabel = keyof typeof claimLabels;

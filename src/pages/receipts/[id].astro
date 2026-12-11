@@ -2,32 +2,44 @@
 import Base from '../../layouts/Base.astro';
 import YouTubeEmbed from '../../components/YouTubeEmbed.astro';
 import ClaimCard from '../../components/ClaimCard.astro';
-import LabelBadge from '../../components/LabelBadge.astro';
+import Stamp from '../../components/Stamp.astro';
 import { site, claimLabels, youtubeVideosUrl, type ClaimLabel } from '../../site.config';
-import { getDatasheets, chaptersOf, countSources, type Chapter, type Datasheet } from '../../lib/datasheets';
-import { formatLongDate, isoDate, renderMarkdown } from '../../lib/format';
+import {
+  getDatasheets,
+  chaptersOf,
+  countSources,
+  receiptNumbers,
+  type Chapter,
+  type Datasheet,
+} from '../../lib/datasheets';
+import { formatShortDate, isoDate, renderMarkdown } from '../../lib/format';
 import { thumbnailUrl, watchUrl } from '../../lib/youtube';
 
 export async function getStaticPaths() {
   const sheets = await getDatasheets();
-  return sheets.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+  const numbers = receiptNumbers(sheets);
+  return sheets.map((entry) => ({ params: { id: entry.id }, props: { entry, receiptNo: numbers.get(entry.id) } }));
 }
 
 interface Props {
   entry: Datasheet;
+  /** The number printed at the top. Drafts don't have one yet. */
+  receiptNo?: number;
 }
 
-const { entry } = Astro.props;
+const { entry, receiptNo } = Astro.props;
 const d = entry.data;
 const chapters = chaptersOf(entry);
 const claims = chapters.flatMap((c) => c.claims);
 const sourceCount = countSources(chapters);
 const labelsUsed = (Object.keys(claimLabels) as ClaimLabel[]).filter((l) => claims.some((c) => c.label === l));
+// The receipt at the top lists how many claims got each stamp, most first, like the items on a till receipt.
+const tally = labelsUsed
+  .map((label) => ({ label, count: claims.filter((c) => c.label === label).length }))
+  .sort((a, b) => b.count - a.count);
 const videoUrl = d.videoId ? watchUrl(d.videoId) : undefined;
-// Pages written without chapters have one untitled chapter, and no list of chapters at the top.
+// Pages written without chapters have one untitled chapter, and no list of chapters.
 const hasChapters = chapters.some((c) => c.title);
-
-const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 function range({ claims }: Chapter): string {
   const first = claims[0]?.number;
@@ -44,18 +56,82 @@ function range({ claims }: Chapter): string {
   image={d.videoId ? thumbnailUrl(d.videoId) : undefined}
   type="article"
 >
-  <article class="container narrow sheet">
-    {d.draft && <p class="draft">Draft: only visible while running the site locally.</p>}
+  <div class:list={['container page', { 'with-toc': hasChapters }]}>
+    {
+      hasChapters && (
+        <nav class="toc" aria-label="Chapters">
+          <div class="receipt-lift">
+            <div class="receipt">
+              <p class="toc-title">Chapters</p>
+              <ol role="list">
+                {chapters.map((c, i) => (
+                  <li>
+                    <a href={`#chapter-${i}`} data-toc>
+                      {c.title}
+                      <span>{range(c)}</span>
+                    </a>
+                  </li>
+                ))}
+                <li>
+                  <a href="#fine-print" data-toc>
+                    The fine print
+                  </a>
+                </li>
+              </ol>
+            </div>
+          </div>
+        </nav>
+      )
+    }
 
-    <header class="head">
-      <h1>{d.title}</h1>
-      <p class="lede">
-        You heard it in the video. Here’s the proof behind each claim{hasChapters ? ', chapter by chapter' : ''}.
-      </p>
-      <p class="checked">
-        {count(claims.length, 'claim')} from {count(sourceCount, 'source')}, checked on{' '}
-        <time datetime={isoDate(d.dataAsOf)}>{formatLongDate(d.dataAsOf)}</time>.
-      </p>
+    <article class="sheet">
+      {d.draft && <p class="draft">Draft: only visible while running the site locally.</p>}
+
+      <header class="till receipt-lift">
+        <div class="receipt">
+          <p class="till-line">
+            <span>{site.name}</span>
+            <span>{receiptNo ? `Receipt No. ${String(receiptNo).padStart(3, '0')}` : 'Draft receipt'}</span>
+          </p>
+          <p class="till-line">
+            <span>Printed <time datetime={isoDate(d.dataAsOf)}>{formatShortDate(d.dataAsOf)}</time></span>
+          </p>
+
+          <h1>{d.title}</h1>
+          <p class="lede">
+            You heard it in the video. Here’s the proof behind each claim{hasChapters ? ', chapter by chapter' : ''}.
+          </p>
+
+          <dl class="tally">
+            {
+              tally.map((t) => (
+                <div class="line">
+                  <dt>{claimLabels[t.label].name}</dt>
+                  <dd>{t.count}</dd>
+                </div>
+              ))
+            }
+            <div class="line total">
+              <dt>Claims</dt>
+              <dd>{claims.length}</dd>
+            </div>
+            <div class="line total">
+              <dt>Sources</dt>
+              <dd>{sourceCount}</dd>
+            </div>
+          </dl>
+
+          {
+            (d.stamp || d.notice) && (
+              <div class="moving">
+                {d.stamp && <p class="stamp stamp-large">{d.stamp}</p>}
+                {d.notice && <div class="prose notice" set:html={renderMarkdown(d.notice)} />}
+              </div>
+            )
+          }
+        </div>
+      </header>
+
       <div class="actions">
         {
           videoUrl ? (
@@ -70,126 +146,161 @@ function range({ claims }: Chapter): string {
         }
         <a href="/receipts" class="btn">All receipts</a>
       </div>
-    </header>
-
-    {
-      d.videoId && (
-        <div class="video">
-          <YouTubeEmbed id={d.videoId} title={d.title} />
-        </div>
-      )
-    }
-
-    {
-      d.notice && (
-        <div class="receipt-lift box">
-          <div class="receipt prose notice" set:html={renderMarkdown(d.notice)} />
-        </div>
-      )
-    }
-
-    {
-      (d.method || d.notes) && (
-        <section class="receipt-lift box" aria-labelledby="method-title">
-          <div class="receipt">
-            <h2 id="method-title">How we checked this</h2>
-            {d.method && <div class="prose" set:html={renderMarkdown(d.method)} />}
-            {d.notes && <div class="prose notes" set:html={renderMarkdown(d.notes)} />}
-          </div>
-        </section>
-      )
-    }
-
-    <section class="receipt-lift box" aria-labelledby="labels-title">
-      <div class="receipt">
-        <h2 id="labels-title">What the labels mean</h2>
-        <dl class="labels">
-          {
-            labelsUsed.map((l) => (
-              <div>
-                <dt>
-                  <LabelBadge label={l} />
-                </dt>
-                <dd>{claimLabels[l].meaning}</dd>
-              </div>
-            ))
-          }
-        </dl>
-      </div>
-    </section>
-
-    <section class="claims-section" aria-labelledby="claims-title">
-      <h2 id="claims-title" class="claims-title">The receipts</h2>
 
       {
-        hasChapters && (
-          <nav class="receipt-lift jump" aria-label="Chapters">
-            <div class="receipt">
-              <ol role="list">
-                {chapters.map((c, i) => (
-                  <li>
-                    <a href={`#chapter-${i}`}>{c.title}</a> <span>{range(c)}</span>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </nav>
+        d.videoId && (
+          <div class="video">
+            <YouTubeEmbed id={d.videoId} title={d.title} />
+          </div>
         )
       }
 
-      {
-        chapters.map((c, i) => (
-          <section
-            class="chapter"
-            id={hasChapters ? `chapter-${i}` : undefined}
-            aria-labelledby={c.title ? `chapter-${i}-title` : undefined}
-          >
-            {c.title && (
-              <header class="card chapter-head">
-                <h3 id={`chapter-${i}-title`}>{c.title}</h3>
-                <p class="range">{range(c)}</p>
-              </header>
-            )}
-            {c.note && <p class="chapter-note" set:html={renderMarkdown(c.note, { inline: true })} />}
-            {c.claims.length > 0 && (
-              <ol class="claims" role="list" start={c.claims[0]!.number}>
-                {c.claims.map((claim) => (
-                  <ClaimCard claim={claim} />
-                ))}
-              </ol>
-            )}
-          </section>
-        ))
-      }
-    </section>
+      <section class="claims-section" aria-labelledby="claims-title">
+        <h2 id="claims-title" class="claims-title">The receipts</h2>
 
-    <aside class="receipt-lift box closing">
-      <div class="receipt">
-        <p class="fix">
-          Think a receipt’s wrong? Comment its number{' '}
+        {
+          hasChapters && (
+            <nav class="receipt-lift jump" aria-label="Chapters">
+              <div class="receipt">
+                <ol role="list">
+                  {chapters.map((c, i) => (
+                    <li>
+                      <a href={`#chapter-${i}`} data-toc>
+                        {c.title}
+                      </a>{' '}
+                      <span>{range(c)}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </nav>
+          )
+        }
+
+        {
+          chapters.map((c, i) => (
+            <section
+              class="chapter"
+              id={hasChapters ? `chapter-${i}` : undefined}
+              aria-labelledby={c.title ? `chapter-${i}-title` : undefined}
+            >
+              {c.title && (
+                <header class="card chapter-head">
+                  <h3 id={`chapter-${i}-title`}>{c.title}</h3>
+                  <p class="range">{range(c)}</p>
+                </header>
+              )}
+              {c.note && <p class="chapter-note" set:html={renderMarkdown(c.note, { inline: true })} />}
+              {c.claims.length > 0 && (
+                <ol class="claims" role="list" start={c.claims[0]!.number}>
+                  {c.claims.map((claim) => (
+                    <ClaimCard claim={claim} />
+                  ))}
+                </ol>
+              )}
+            </section>
+          ))
+        }
+      </section>
+
+      <section id="fine-print" class="fine-print receipt-lift" aria-labelledby="fine-print-title">
+        <div class="receipt">
+          <h2 id="fine-print-title">The fine print</h2>
+
+          <h3>What the stamps mean</h3>
+          <dl class="labels">
+            {
+              labelsUsed.map((l) => (
+                <div>
+                  <dt>
+                    <Stamp label={l} />
+                  </dt>
+                  <dd>{claimLabels[l].meaning}</dd>
+                </div>
+              ))
+            }
+          </dl>
+
           {
-            videoUrl ? (
-              <a href={videoUrl} target="_blank" rel="noopener">
-                under the video
-              </a>
-            ) : (
-              'under the video'
+            (d.method || d.notes) && (
+              <>
+                <h3>How we checked this</h3>
+                {d.method && <div class="prose" set:html={renderMarkdown(d.method)} />}
+                {d.notes && <div class="prose notes" set:html={renderMarkdown(d.notes)} />}
+              </>
             )
-          }{' '}
-          and we’ll fix it here.
-        </p>
-        <p class="muted">
-          This page and the video are general information, not financial advice. Everyone’s situation is different,
-          so talk to a qualified professional before making a big money decision.
-        </p>
-      </div>
-    </aside>
-  </article>
+          }
+
+          <h3>Think a receipt’s wrong?</h3>
+          <p>
+            Comment its number{' '}
+            {
+              videoUrl ? (
+                <a href={videoUrl} target="_blank" rel="noopener">
+                  under the video
+                </a>
+              ) : (
+                'under the video'
+              )
+            }{' '}
+            and we’ll fix it here.
+          </p>
+
+          <p class="disclaimer">
+            This page and the video are general information, not financial advice. Everyone’s situation is different,
+            so talk to a qualified professional before making a big money decision.
+          </p>
+        </div>
+      </section>
+    </article>
+  </div>
 </Base>
 
+<script>
+  // Old links to a claim (#claim-12) go to its new address (#no-12).
+  const old = /^#claim-(\d+)$/.exec(location.hash);
+  if (old && document.getElementById(`no-${old[1]}`)) location.replace(`#no-${old[1]}`);
+
+  // The chapter lists mark the chapter being read: the one crossing a line a third of the way down the screen.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('a[data-toc]')];
+  const sections = [...new Set(links.map((a) => a.hash.slice(1)))]
+    .map((id) => document.getElementById(id))
+    .filter((el): el is HTMLElement => el !== null);
+
+  if (sections.length > 0 && 'IntersectionObserver' in window) {
+    const crossing = new Set<string>();
+    const mark = (id?: string) => {
+      for (const a of links) {
+        if (id && a.hash === `#${id}`) a.setAttribute('aria-current', 'location');
+        else a.removeAttribute('aria-current');
+      }
+    };
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) crossing.add(e.target.id);
+          else crossing.delete(e.target.id);
+        }
+        const current = sections.find((s) => crossing.has(s.id));
+        if (current) mark(current.id);
+        // Above the first chapter, nothing is marked. Between two chapters, the last one stays marked.
+        else if (sections[0]!.getBoundingClientRect().top > innerHeight / 3) mark();
+      },
+      { rootMargin: '-33% 0px -66% 0px' },
+    );
+    for (const s of sections) observer.observe(s);
+  }
+</script>
+
 <style>
-  .sheet {
+  .page {
     padding-block: clamp(24px, 5vw, 56px) clamp(40px, 6vw, 72px);
+  }
+
+  /* One column, as wide as a comfortable line of text. */
+  .sheet {
+    max-width: 760px;
+    margin-inline: auto;
   }
 
   .draft {
@@ -201,81 +312,111 @@ function range({ claims }: Chapter): string {
     font-size: 0.9rem;
   }
 
+  /* The receipt at the top: printed lines, the title, what the claims were stamped and the totals. */
+  .till .receipt {
+    padding-top: 20px;
+  }
+
+  .till-line {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 16px;
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    line-height: 1.6;
+    text-transform: uppercase;
+  }
+
   h1 {
-    font-size: clamp(2.1rem, 5vw, 3.1rem);
+    margin-top: 14px;
+    padding-top: 18px;
+    border-top: var(--rule);
+    font-size: clamp(2rem, 4.6vw, 2.9rem);
     line-height: 1.05;
   }
 
   .lede {
-    margin-top: 18px;
-    font-size: 1.18rem;
+    margin-top: 14px;
+    font-size: 1.15rem;
     line-height: 1.5;
   }
 
-  .checked {
+  .tally {
+    margin: 20px 0 0;
+    padding-top: 16px;
+    border-top: var(--rule);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    line-height: 1.75;
+  }
+
+  .line {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  /* The dotted line between each item and its number. */
+  .line::after {
+    content: '';
+    order: 1;
+    flex: 1;
+    min-width: 24px;
+    border-bottom: 2px dotted #c2c2c2;
+  }
+
+  .line dt {
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .line dd {
+    order: 2;
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .total {
+    font-weight: 700;
+  }
+
+  .line:not(.total) + .total {
     margin-top: 8px;
-    color: var(--color-muted);
-    font-size: 0.98rem;
+    padding-top: 8px;
+    border-top: 3px double #bdbdbd;
+  }
+
+  .moving {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 22px;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: var(--rule);
+  }
+
+  .moving .stamp {
+    margin-left: 4px;
+  }
+
+  .notice {
+    flex: 1 1 260px;
   }
 
   .actions {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
-    margin-top: 24px;
+    margin-top: 28px;
   }
 
   .video {
     margin-top: 32px;
-  }
-
-  /* The boxes above and below the claims are receipts too (see .receipt in global.css). */
-  .box {
-    margin-top: 24px;
-  }
-
-  .head + .box,
-  .video + .box {
-    margin-top: 32px;
-  }
-
-  /* Like the claims' receipts: a dashed line under the heading. */
-  .box h2 {
-    margin-bottom: 12px;
-    padding-bottom: 12px;
-    border-bottom: var(--rule);
-    font-size: 1.3rem;
-  }
-
-  .notes {
-    margin-top: 0.85em;
-  }
-
-  .labels {
-    display: grid;
-    margin: 0;
-  }
-
-  .labels div {
-    display: grid;
-    grid-template-columns: 10.5rem minmax(0, 1fr);
-    align-items: baseline;
-    gap: 6px 14px;
-    padding-block: 10px;
-    border-top: var(--rule);
-  }
-
-  .labels div:first-child {
-    padding-top: 0;
-    border-top: 0;
-  }
-
-  .labels div:last-child {
-    padding-bottom: 0;
-  }
-
-  .labels dd {
-    margin: 0;
   }
 
   .claims-title {
@@ -283,6 +424,7 @@ function range({ claims }: Chapter): string {
     font-size: clamp(1.6rem, 3.4vw, 2rem);
   }
 
+  /* The chapter list, under "The receipts" on phones and tablets. */
   .jump {
     margin-top: 20px;
   }
@@ -301,17 +443,21 @@ function range({ claims }: Chapter): string {
     break-inside: avoid;
   }
 
-  .jump a {
+  .jump a,
+  .toc a {
     color: var(--color-link);
     font-family: var(--font-display);
     font-weight: 600;
     text-underline-offset: 3px;
   }
 
-  .jump span {
+  .jump span,
+  .toc a span {
     display: block;
     color: var(--color-muted);
-    font-size: 0.88rem;
+    font-family: var(--font-body);
+    font-size: 0.86rem;
+    font-weight: 400;
   }
 
   /* Each chapter: a stitched green label, like a pocket, with its receipts underneath. */
@@ -320,8 +466,9 @@ function range({ claims }: Chapter): string {
     scroll-margin-top: 16px;
   }
 
+  .claims-title + .chapter,
   .jump + .chapter {
-    margin-top: 32px;
+    margin-top: 28px;
   }
 
   .chapter-head {
@@ -362,24 +509,152 @@ function range({ claims }: Chapter): string {
     list-style: none;
   }
 
-  .closing {
-    margin-top: 48px;
+  /* The fine print: what the stamps mean, how we checked, and corrections, at the end. */
+  .fine-print {
+    margin-top: 56px;
+    scroll-margin-top: 16px;
   }
 
-  .fix {
-    margin-bottom: 10px;
-    font-family: var(--font-display);
-    font-size: 1.12rem;
-    font-weight: 600;
+  .fine-print h2 {
+    padding-bottom: 12px;
+    border-bottom: var(--rule);
+    font-size: 1.3rem;
   }
 
-  .fix a {
+  .fine-print h3 {
+    margin-top: 22px;
+    font-size: 1.06rem;
+  }
+
+  .fine-print h3 + * {
+    margin-top: 10px;
+  }
+
+  .fine-print a {
     color: var(--color-link);
     text-underline-offset: 3px;
   }
 
-  .closing .muted {
-    font-size: 0.95rem;
+  .notes {
+    margin-top: 0.85em;
+  }
+
+  .labels {
+    display: grid;
+    margin-bottom: 0;
+  }
+
+  .labels div {
+    display: grid;
+    grid-template-columns: 10.5rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 6px 14px;
+    padding-block: 10px;
+    border-top: var(--rule);
+  }
+
+  .labels div:first-child {
+    padding-top: 4px;
+    border-top: 0;
+  }
+
+  .labels div:last-child {
+    padding-bottom: 0;
+  }
+
+  .labels dd {
+    margin: 0;
+  }
+
+  .disclaimer {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: var(--rule);
+    color: var(--color-muted);
+    font-size: 0.93rem;
+  }
+
+  /* The chapter list down the side, on screens wide enough for two columns. */
+  .toc {
+    display: none;
+  }
+
+  .toc-title {
+    padding-bottom: 10px;
+    border-bottom: var(--rule);
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .toc ol {
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .toc a {
+    display: block;
+    margin-inline: -10px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 0.92rem;
+    line-height: 1.3;
+    text-decoration: none;
+  }
+
+  .toc a span {
+    font-size: 0.8rem;
+  }
+
+  .toc a:hover {
+    text-decoration: underline;
+  }
+
+  /* The chapter being read: a green bar down its side. */
+  .toc a[aria-current],
+  .jump a[aria-current] {
+    color: var(--color-ink);
+  }
+
+  .toc a[aria-current] {
+    background: #eefaf2;
+    background: color-mix(in srgb, var(--color-highlight) 45%, var(--color-surface));
+    box-shadow: inset 4px 0 0 var(--color-primary);
+  }
+
+  @media (min-width: 1100px) {
+    .with-toc {
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr);
+      gap: 48px;
+      align-items: start;
+    }
+
+    .with-toc .sheet {
+      max-width: none;
+      margin: 0;
+    }
+
+    .with-toc .toc {
+      display: block;
+      position: sticky;
+      top: 20px;
+    }
+
+    /* If the list is taller than the screen, it scrolls on its own. */
+    .toc .receipt {
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .with-toc .jump {
+      display: none;
+    }
   }
 
   @media (max-width: 560px) {
@@ -391,8 +666,13 @@ function range({ claims }: Chapter): string {
   @media print {
     .actions,
     .video,
-    .jump {
+    .jump,
+    .toc {
       display: none;
+    }
+
+    .with-toc {
+      display: block;
     }
 
     .card {

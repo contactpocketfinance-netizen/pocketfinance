@@ -1,10 +1,12 @@
 ---
 /**
- * One claim on a receipts page, printed on its own little receipt: the claim's
- * number (a link to itself) and label at the top, the claim as the video makes
- * it, what the source says, and the sources, above a zigzag edge.
+ * One claim on a receipts page, printed on its own little receipt: its number
+ * (a link to itself) and stamp at the top, what Summer said, then the receipt:
+ * what the source shows, with the key number highlighted, and the sources as
+ * tags, above a zigzag edge.
  */
-import LabelBadge from './LabelBadge.astro';
+import Stamp from './Stamp.astro';
+import { claimLabels } from '../site.config';
 import { renderMarkdown } from '../lib/format';
 import type { NumberedClaim } from '../lib/datasheets';
 
@@ -13,38 +15,68 @@ interface Props {
 }
 
 const { claim: c } = Astro.props;
-const num = String(c.number).padStart(2, '0');
-const sourcesTitle = c.sourcesTitle ?? (c.sources.length === 1 ? 'Source' : 'Sources');
+const id = `no-${c.number}`;
+const meaningId = `${id}-stamp`;
+const { name, meaning } = claimLabels[c.label];
+const sourcesName = c.sourcesTitle ?? (c.sources.length === 1 ? 'Source' : 'Sources');
 ---
 
-<li class="claim receipt-lift" id={`claim-${c.number}`}>
+<li class="claim receipt-lift" id={id}>
   <div class="receipt">
     <div class="top">
-      <a class="num" href={`#claim-${c.number}`} aria-label={`Link to claim ${c.number}`}>{num}</a>
-      <LabelBadge label={c.label} />
+      <a class="num" href={`#${id}`} aria-label={`Link to claim ${c.number}`}>
+        <span class="no">No.</span>{c.number}
+      </a>
+      <Stamp label={c.label} controls={meaningId} />
     </div>
+    <p class="meaning" id={meaningId} hidden>
+      <strong>{name}:</strong>{' '}
+      {meaning}{' '}
+      <a href="#fine-print">All the stamps</a>
+    </p>
+
+    <p class="kicker">She said</p>
     <p class="said" set:html={renderMarkdown(c.claim, { inline: true })} />
-    {c.detail && <div class="prose detail" set:html={renderMarkdown(c.detail)} />}
+
+    {
+      c.detail && (
+        <>
+          <p class="kicker">The receipt</p>
+          <div class="prose detail" set:html={renderMarkdown(c.detail)} />
+        </>
+      )
+    }
+
     {
       (c.sources.length > 0 || c.sourceNote) && (
         <div class="sources">
+          {c.sourcesTitle && (
+            <span class="lead" aria-hidden="true">
+              {c.sourcesTitle}
+            </span>
+          )}
           {c.sources.length > 0 && (
-            <>
-              <p class="sources-title">{sourcesTitle}</p>
-              <ul>
-                {c.sources.map((s) => (
-                  <li>
-                    {'url' in s ? (
-                      <a href={s.url} target="_blank" rel="noopener">
-                        {s.title}
-                      </a>
-                    ) : (
-                      <a href={`#claim-${s.claim}`}>{s.title}</a>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </>
+            <ul class="tags" role="list" aria-label={sourcesName}>
+              {c.sources.map((s) => (
+                <li>
+                  {'url' in s ? (
+                    <a class="tag" href={s.url} target="_blank" rel="noopener">
+                      {s.title}
+                      <span class="arrow" aria-hidden="true">
+                        ↗
+                      </span>
+                    </a>
+                  ) : (
+                    <a class="tag" href={`#no-${s.claim}`}>
+                      {s.title}
+                      <span class="arrow" aria-hidden="true">
+                        {s.claim < c.number ? '↑' : '↓'}
+                      </span>
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ul>
           )}
           {c.sourceNote && <p class="source-note">{c.sourceNote}</p>}
         </div>
@@ -66,7 +98,7 @@ const sourcesTitle = c.sourcesTitle ?? (c.sources.length === 1 ? 'Source' : 'Sou
     box-shadow: inset 6px 0 0 var(--color-primary);
   }
 
-  /* The receipt's header: number on the left, label on the right, a dashed line under them. */
+  /* The receipt's header: number on the left, stamp on the right, a dashed line under them. */
   .top {
     display: flex;
     flex-wrap: wrap;
@@ -78,6 +110,9 @@ const sourcesTitle = c.sourcesTitle ?? (c.sources.length === 1 ? 'Source' : 'Sou
   }
 
   .num {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 3px;
     color: var(--color-secondary);
     font-family: var(--font-display);
     font-size: 1.5rem;
@@ -87,12 +122,45 @@ const sourcesTitle = c.sourcesTitle ?? (c.sources.length === 1 ? 'Source' : 'Sou
     text-decoration: none;
   }
 
+  .no {
+    font-size: 0.6em;
+    font-weight: 600;
+  }
+
   .num:hover {
     text-decoration: underline;
   }
 
+  .meaning {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #eefaf2;
+    background: color-mix(in srgb, var(--color-highlight) 45%, var(--color-surface));
+    font-size: 0.93rem;
+    line-height: 1.45;
+  }
+
+  .meaning a {
+    color: var(--color-link);
+    text-underline-offset: 3px;
+    white-space: nowrap;
+  }
+
+  /* "She said" and "The receipt": printed in the till font, like the lines on a receipt. */
+  .kicker {
+    margin-top: 16px;
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
   .said {
-    margin-top: 14px;
+    margin-top: 6px;
     font-family: var(--font-display);
     font-size: 1.16rem;
     font-weight: 600;
@@ -100,43 +168,105 @@ const sourcesTitle = c.sourcesTitle ?? (c.sources.length === 1 ? 'Source' : 'Sou
   }
 
   .detail {
-    margin-top: 8px;
-    color: var(--color-muted);
+    margin-top: 6px;
+  }
+
+  /* The key number in the receipt, run over with a green highlighter. */
+  /* The margin cancels the padding, so the highlight bleeds a little past the words without
+     pushing the punctuation after it away. */
+  .detail :global(strong) {
+    margin: 0 -0.14em;
+    padding: 0 0.14em;
+    border-radius: 0.2em;
+    background: var(--color-highlight);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
 
   .sources {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
     margin-top: 16px;
-    padding-top: 12px;
+    padding-top: 14px;
     border-top: var(--rule);
-    font-size: 0.95rem;
   }
 
-  .sources-title {
+  .lead {
     color: var(--color-muted);
-    font-family: var(--font-display);
-    font-size: 0.78rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
     font-weight: 600;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
   }
 
-  .sources ul {
-    margin: 4px 0 0;
-    padding-left: 1.1em;
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
-  .sources li + li {
-    margin-top: 4px;
+  .tags li {
+    max-width: 100%;
   }
 
-  .sources a {
+  /* Each source: a small tag with an arrow, ↗ for another site, ↑ or ↓ for another claim on the page. */
+  .tag {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    max-width: 100%;
+    padding: 5px 10px;
+    border: 1.5px solid #cfcfcf;
+    border-radius: 6px;
+    background: #f7f7f7;
     color: var(--color-link);
-    text-underline-offset: 3px;
+    font-size: 0.86rem;
+    font-weight: 500;
+    line-height: 1.35;
+    text-decoration: none;
     overflow-wrap: anywhere;
+  }
+
+  .tag:hover {
+    border-color: var(--color-secondary);
+    background: #eefaf2;
+    background: color-mix(in srgb, var(--color-highlight) 45%, var(--color-surface));
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .tag:focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  .arrow {
+    flex: none;
+    font-size: 0.9em;
+    text-decoration: none;
   }
 
   .source-note {
     color: var(--color-muted);
+    font-size: 0.93rem;
     font-style: italic;
+  }
+
+  @media print {
+    .meaning {
+      display: none;
+    }
+
+    .tag[href^='http']::after {
+      content: ' (' attr(href) ')';
+      color: var(--color-muted);
+      font-size: 0.8em;
+    }
   }
 </style>

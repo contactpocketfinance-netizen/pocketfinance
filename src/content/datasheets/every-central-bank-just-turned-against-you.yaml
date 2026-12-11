@@ -6,10 +6,10 @@
 title: Every Central Bank Just Turned Against You
 dataAsOf: 2026-12-02
 
+stamp: Still moving
 notice: |
-  **This story is still moving.** Six central banks make their decisions between December 9 and
-  December 18, 2026, so anything marked Expected could change. This page reflects what was known on
-  December 2, 2026.
+  Six central banks make their decisions between December 9 and December 18, 2026, so anything
+  stamped Forecast could change. This page shows what was known on December 2, 2026.
 
 method: |
   We went to the original wherever we could: central bank statements, government statistics and
@@ -29,7 +29,7 @@ chapters:
           Over the next 10 days, America, Canada, Europe, Britain and Japan are all expected to
           raise interest rates.
         detail: >-
-          The decisions fall between December 9 and December 18, 2026: the Federal Reserve, the Bank
+          The decisions fall between **December 9 and December 18, 2026**: the Federal Reserve, the Bank
           of Canada and the Reserve Bank of New Zealand on December 9, the European Central Bank and
           the Bank of England on December 17, and the Bank of Japan on December 18. The expected
           move at each bank is sourced in claims 14, 16, 18 and 21.
@@ -42,7 +42,7 @@ chapters:
         claim: >-
           Just a year ago, almost every one of them was cutting rates.
         detail: >-
-          In 2025, nine of the ten central banks behind the most-traded currencies cut rates, at the
+          In 2025, **nine of the ten** central banks behind the most-traded currencies cut rates, at the
           fastest pace and on the largest scale since the financial crisis. Japan was the exception
           and raised its rate twice.
         sources:
@@ -54,8 +54,8 @@ chapters:
         claim: >-
           In July 2008, Europe’s central bank raised rates on the same day oil hit a record high.
         detail: >-
-          On July 3, 2008, the European Central Bank raised its main rate by a quarter of a point to
-          4.25%, on the same day Brent crude went above $146 a barrel for the first time.
+          On **July 3, 2008**, the European Central Bank raised its main rate by a quarter of a point to
+          4.25%, on the same day Brent crude went **above $146 a barrel** for the first time.
         sources:
           - title: "MercoPress, July 3, 2008"
             url: https://en.mercopress.com/2008/07/03/euro-zone-hikes-basic-rate-to-4-25-oil-at-new-record
@@ -68,8 +68,8 @@ chapters:
           Just 10 weeks later, Lehman Brothers collapsed, and the whole world went into a financial
           crisis.
         detail: >-
-          Lehman Brothers filed for bankruptcy early on Monday, September 15, 2008, ten weeks and
-          four days after the European Central Bank’s hike.
+          Lehman Brothers filed for bankruptcy early on Monday, September 15, 2008, **ten weeks and
+          four days** after the European Central Bank’s hike.
         sources:
           - title: "Federal Reserve History, “Support for Specific Institutions”"
             url: https://www.federalreservehistory.org/essays/support-for-specific-institutions
@@ -86,7 +86,7 @@ chapters:
         claim: >-
           On February 28th, the US and Israel struck Iran.
         detail: >-
-          The United States and Israel launched strikes on Iran on Saturday, February 28, 2026.
+          The United States and Israel launched strikes on Iran on Saturday, **February 28, 2026**.
         sources:
           - title: "Associated Press (via OPB), February 28, 2026"
             url: https://www.opb.org/article/2026/02/28/what-to-know-about-the-new-us-israel-attacks-on-iran
@@ -97,7 +97,7 @@ chapters:
           Iran responded by choking off the Strait of Hormuz, the narrow stretch of sea that about a
           fifth of the world’s oil normally passes through.
         detail: >-
-          The United Nations describes the strait as a vital waterway that carries about one fifth
+          The United Nations describes the strait as a vital waterway that carries **about one fifth**
           of the world’s oil and gas. In April 2026 it reported on hopes of reopening it.
         sources:
           - title: "UN News, April 8, 2026"
@@ -108,8 +108,8 @@ chapters:
         claim: >-
           Oil shot up from about 70 dollars a barrel to more than 120 dollars by the end of April.
         detail: >-
-          Brent crude closed at $71.32 on February 27, 2026, the last trading day before the
-          strikes, and at $124.24 on April 30. Along the way it spiked as high as $138.21 on April
+          Brent crude closed at **$71.32** on February 27, 2026, the last trading day before the
+          strikes, and at **$124.24** on April 30. Along the way it spiked as high as $138.21 on April
           7. These are daily Brent spot prices from the US Energy Information Administration.
         sources:
           - title: "FRED (Federal Reserve Bank of St. Louis), Brent crude daily prices"
@@ -121,7 +121,7 @@ chapters:
           The World Bank called it the largest oil supply shock on record.
         detail: >-
           In its April 2026 commodity outlook, the World Bank said disruptions in the Strait of
-          Hormuz “have triggered the largest oil supply shock on record.”
+          Hormuz “have triggered **the largest oil supply shock on record**.”
         sources:
           - title: "World Bank, April 28, 2026"
             url: https://www.worldbank.org/en/news/press-release/2026/04/28/commodity-markets-outlook-april-2026-press-release
@@ -133,7 +133,7 @@ chapters:
           January.
         detail: >-
           The energy price cap for a typical home rises 26%, from £1,723 to £2,166 a year, for
-          January 1 to March 31, 2027. That’s £443 more a year, which the video rounds to about
+          January 1 to March 31, 2027. That’s **£443 more a year**, which the video rounds to about
           £400.
         sources:
           - title: "Uswitch, updated November 25, 2026"
@@ -144,7 +144,7 @@ chapters:
         claim: >-
           In America, inflation jumped from 2.4% to 3.3% in a single month.
         detail: >-
-          Annual US consumer price inflation was 2.4% in February 2026 and 3.3% in March 2026, the
+          Annual US consumer price inflation was **2.4%** in February 2026 and **3.3%** in March 2026, the
           first full month after the strikes.
         sources:
           - title: "US Bureau of Labor Statistics, April 14, 2026"
@@ -158,7 +158,7 @@ chapters:
           Higher prices feeding into everything else is exactly what happened in the 1970s.
         detail: >-
           The Federal Reserve’s own history calls the Great Inflation of 1965 to 1982 the defining
-          economic event of the late 20th century. Oil shocks in 1973 and 1979 drove prices up, and
+          economic event of the late 20th century. **Oil shocks in 1973 and 1979** drove prices up, and
           once people and businesses expected prices to keep rising, inflation became much harder to
           stop.
         sources:
@@ -172,7 +172,7 @@ chapters:
           workers not to ask for big raises. His answer was, “Broadly, yes.”
         detail: >-
           In a BBC Radio 4 interview in February 2022, Bailey was asked whether the Bank was asking
-          workers not to demand big pay rises, and he replied, “Broadly, yes.” His answer is word
+          workers not to demand big pay rises, and he replied, **“Broadly, yes.”** His answer is word
           for word; the question is paraphrased.
         sources:
           - title: "Fortune, February 4, 2022"
@@ -185,7 +185,7 @@ chapters:
           everything else is exactly why it raised rates.
         detail: >-
           On October 28, 2026, the Bank of Canada raised its policy rate to 2.5%, saying it acted to
-          reduce the risk that continuing high energy prices spread more broadly.
+          **reduce the risk that continuing high energy prices spread more broadly**.
         sources:
           - title: "Bank of Canada, October 28, 2026"
             url: https://www.bankofcanada.ca/2026/10/fad-press-release-2026-10-28/
@@ -197,7 +197,7 @@ chapters:
         claim: >-
           The first hike is expected on December 9th, in America.
         detail: >-
-          The Federal Reserve is widely expected to raise rates at its December 9 meeting, and
+          The Federal Reserve is widely expected to raise rates at its **December 9 meeting**, and
           markets have largely priced the hike in.
         sources:
           - title: "Forbes, November 30, 2026"
@@ -212,9 +212,9 @@ chapters:
           Hammack, voted to raise rates anyway. Fed officials don’t usually vote against the rest of
           the group like that.
         detail: >-
-          The Fed held its rate at 3.75% to 4% on October 28, 2026, by a 10 to 2 vote. Governor Lisa
+          The Fed held its rate at 3.75% to 4% on October 28, 2026, by a **10 to 2 vote**. Governor Lisa
           Cook and Cleveland Fed President Beth Hammack both wanted a quarter-point hike. It was the
-          first time a governor and a regional Fed president had dissented together since 1992.
+          first time a governor and a regional Fed president had dissented together **since 1992**.
         sources:
           - title: "Fortune, October 28, 2026"
             url: https://fortune.com/2026/10/28/fed-rates-steady-kevin-warsh-president-governor-laura-ullrich/
@@ -224,9 +224,9 @@ chapters:
         claim: >-
           Canada and New Zealand are expected to raise rates that same day.
         detail: >-
-          In late November 2026, markets priced about a 79% chance that the Bank of Canada raises
+          In late November 2026, markets priced about a **79% chance** that the Bank of Canada raises
           its rate on December 9, according to LSEG data. Westpac’s economists expect the Reserve
-          Bank of New Zealand to raise its rate to 3.00% at its December 9 meeting.
+          Bank of New Zealand to raise its rate to **3.00%** at its December 9 meeting.
         sources:
           - title: "TipRanks, November 26, 2026"
             url: https://www.tipranks.com/news/bank-of-canada-signals-another-rate-hike-is-coming-in-december
@@ -240,7 +240,7 @@ chapters:
           high.
         detail: >-
           After the Reserve Bank of New Zealand held its rate in late October, Governor Anna Breman
-          said the chances of a rate rise in December were “high,” Reuters reported.
+          said the chances of a rate rise in December were **“high,”** Reuters reported.
         sources:
           - title: "Reuters (via Capital.com), November 2026"
             url: https://capital.com/en-eu/news/boe-joins-the-rate-hike-club-australia-may-be-done
@@ -250,8 +250,8 @@ chapters:
         claim: >-
           About a week later, Europe and Britain both decide, and both are expected to hike.
         detail: >-
-          Both decide on December 17. As of December 1, markets priced about a 95% chance of a
-          quarter-point hike from the European Central Bank and about 85% from the Bank of England.
+          Both decide on December 17. As of December 1, markets priced about a **95% chance** of a
+          quarter-point hike from the European Central Bank and about **85%** from the Bank of England.
         sources:
           - title: "Anadolu Agency (republished by usmuslims.com), December 1, 2026"
             url: https://www.usmuslims.com/global-central-banks-set-for-hawkish-year-end-rate-decisions-amid-persistent-384733h.htm
@@ -263,7 +263,7 @@ chapters:
         claim: >-
           For Europe, that would be its third hike this year.
         detail: >-
-          The European Central Bank raised its rates in June and September 2026, taking its deposit
+          The European Central Bank raised its rates in **June and September 2026**, taking its deposit
           rate to 2.50%. A December hike would be the third of the year.
         sources:
           - title: "European Central Bank, key interest rates"
@@ -275,8 +275,8 @@ chapters:
           Britain only started raising rates again last month, for the first time in more than 3
           years.
         detail: >-
-          The Bank of England raised Bank Rate to 4% on November 5, 2026. Its previous increase was
-          on August 3, 2023.
+          The Bank of England raised Bank Rate to 4% on **November 5, 2026**. Its previous increase was
+          on **August 3, 2023**.
         sources:
           - title: "Bank of England, November 2026 decision"
             url: https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2026/november-2026
@@ -288,7 +288,7 @@ chapters:
         claim: >-
           Japan decides the very next day.
         detail: >-
-          The Bank of Japan meets on December 17 and 18. Economists in a Reuters poll expect it to
+          The Bank of Japan meets on **December 17 and 18**. Economists in a Reuters poll expect it to
           raise its rate to 1.50%, and on December 1 markets priced about an 87% chance of a hike.
         sources:
           - title: "investingLive (Reuters poll), November 2026"
@@ -301,8 +301,8 @@ chapters:
         claim: >-
           Australia has raised rates 5 times this year, and Sweden raised last month.
         detail: >-
-          The Reserve Bank of Australia made its fifth hike of 2026 on November 3, taking its cash
-          rate to 4.85%. Sweden’s Riksbank raised its rate to 2% in early November, its first rise
+          The Reserve Bank of Australia made its **fifth hike of 2026** on November 3, taking its cash
+          rate to 4.85%. Sweden’s Riksbank raised its rate to 2% in **early November**, its first rise
           since 2023.
         sources:
           - title: "InDaily, November 3, 2026"
@@ -318,7 +318,7 @@ chapters:
           In America, the average mortgage rate is about a full percentage point higher than it was
           a year ago.
         detail: >-
-          Freddie Mac’s average 30-year fixed rate was 7.28% on November 19, 2026, against 6.26% on
+          Freddie Mac’s average 30-year fixed rate was **7.28%** on November 19, 2026, against **6.26%** on
           November 20, 2025.
         sources:
           - title: "FRED, Freddie Mac 30-year fixed mortgage rate"
@@ -331,10 +331,10 @@ chapters:
           is over 3,000 dollars a year.
         detail: >-
           A 30-year, $400,000 loan costs about $2,465 a month in principal and interest at 6.26%,
-          and about $2,737 at 7.28%. The gap is about $271 a month, or about $3,257 a year. Property
+          and about $2,737 at 7.28%. The gap is about **$271 a month**, or about **$3,257 a year**. Property
           taxes and insurance aren’t included.
         sources:
-          - title: "Our calculation, using the rates in claim 23"
+          - title: "Our math, using the rates in No. 23"
             claim: 23
 
       # Claim 25
@@ -343,8 +343,8 @@ chapters:
           In Britain, banks were offering about 1,500 fixed mortgage deals under 5% back in
           September, and by early October, there were just 9 left.
         detail: >-
-          Moneyfacts counted 1,494 fixed deals priced under 5% at the start of September 2026, and
-          nine on October 5. The count leaves out deals only offered in Northern Ireland.
+          Moneyfacts counted **1,494** fixed deals priced under 5% at the start of September 2026, and
+          **nine on October 5**. The count leaves out deals only offered in Northern Ireland.
         sources:
           - title: "ITV News, October 5, 2026"
             url: https://www.itv.com/news/2026-10-05/mortgage-misery-as-average-five-year-deal-hits-6-for-first-time-in-three-years
@@ -355,7 +355,7 @@ chapters:
           In Canada, the big banks raised their fixed rates before the central bank had even moved.
         detail: >-
           By October 7, 2026, all six of Canada’s big banks had raised at least some advertised
-          fixed mortgage rates, three weeks before the Bank of Canada’s hike on October 28.
+          fixed mortgage rates, **three weeks before** the Bank of Canada’s hike on October 28.
         sources:
           - title: "NerdWallet Canada, October 28, 2026"
             url: https://www.nerdwallet.com/ca/p/article/mortgages/bank-of-canada-october-2026
@@ -366,7 +366,7 @@ chapters:
           In Australia, after 5 hikes this year, the average borrower is paying hundreds of dollars
           more every month.
         detail: >-
-          An average owner-occupier with a A$600,000 mortgage is paying about A$500 a month more
+          An average owner-occupier with a A$600,000 mortgage is paying **about A$500 a month more**
           than in February, after this year’s five hikes.
         sources:
           - title: "InDaily, November 3, 2026"
@@ -389,7 +389,7 @@ chapters:
           TLT, one of the most popular funds that holds long-term US government bonds, is down about
           a third over the last 5 years.
         detail: >-
-          The iShares 20+ Year Treasury Bond ETF (TLT) was down 35.78% over the five years to
+          The iShares 20+ Year Treasury Bond ETF (TLT) was down **35.78%** over the five years to
           mid-September 2026.
         sources:
           - title: "24/7 Wall St, September 16, 2026"
@@ -402,8 +402,8 @@ chapters:
         claim: >-
           In 2022, America’s bond market had its worst year on record.
         detail: >-
-          The Bloomberg US Aggregate Bond Index fell 13.1% in 2022 through December 28, its worst
-          year since the index began in 1976.
+          The Bloomberg US Aggregate Bond Index fell 13.1% in 2022 through December 28, its **worst
+          year since the index began in 1976**.
         sources:
           - title: "Yahoo Finance, December 30, 2022"
             url: https://finance.yahoo.com/news/why-ordinary-investors-got-hit-so-hard-in-2022-morning-brief-110004332.html
@@ -413,8 +413,8 @@ chapters:
         claim: >-
           America now spends more on interest than it does on its entire military.
         detail: >-
-          In fiscal 2026, net interest on the federal debt came to $1,143 billion, against $916
-          billion for the military, according to the Congressional Budget Office.
+          In fiscal 2026, net interest on the federal debt came to **$1,143 billion**, against **$916
+          billion** for the military, according to the Congressional Budget Office.
         sources:
           - title: "Congressional Budget Office, Monthly Budget Review, October 8, 2026"
             url: https://www.cbo.gov/system/files/2026-10/61985-MBR.pdf
@@ -426,7 +426,7 @@ chapters:
         claim: >-
           Most economists think it takes a year or more before a rate hike fully hits the economy.
         detail: >-
-          The Bank of Canada says changes to its policy rate usually take a year or longer to work
+          The Bank of Canada says changes to its policy rate usually take **a year or longer** to work
           their way through the economy.
         sources:
           - title: "Bank of Canada, February 6, 2024"
@@ -438,7 +438,7 @@ chapters:
           The World Bank warned back in 2022 that hikes like these can stack on top of each other.
         detail: >-
           Because central banks were raising rates at the same time, the World Bank’s Ayhan Kose
-          warned that their moves “could be mutually compounding,” tightening financial conditions
+          warned that their moves “**could be mutually compounding**,” tightening financial conditions
           and deepening the global slowdown.
         sources:
           - title: "World Bank, September 15, 2022"
@@ -450,7 +450,7 @@ chapters:
           In America, most mortgages are fixed for 30 years, and a lot of Americans are staying put
           so they don’t lose their old rate.
         detail: >-
-          Most US buyers take out 30-year mortgages, and the “lock-in effect” has kept many
+          Most US buyers take out **30-year mortgages**, and the **“lock-in effect”** has kept many
           homeowners from moving rather than give up a low rate.
         sources:
           - title: "Redfin, September 29, 2025"
@@ -461,7 +461,7 @@ chapters:
         claim: >-
           In Canada, the most common mortgage is fixed for 5 years.
         detail: >-
-          About 40% of Canadian mortgages are five-year fixed-rate loans, the most common option,
+          About 40% of Canadian mortgages are **five-year fixed-rate loans, the most common option**,
           according to the Bank of Canada.
         sources:
           - title: "NerdWallet Canada, 5-year fixed mortgage rates"
@@ -473,7 +473,7 @@ chapters:
           The Bank of Canada worked out that about 6 in 10 people renewing in 2025 and 2026 would
           end up paying more, before a single one of this year’s hikes.
         detail: >-
-          A Bank of Canada staff note from July 2025 found that about 60% of mortgage holders
+          A Bank of Canada staff note from July 2025 found that **about 60% of mortgage holders**
           renewing in 2025 and 2026 were expected to see their payments rise.
         sources:
           - title: "Bank of Canada, staff analytical note 2025-21, July 2025"
@@ -484,7 +484,7 @@ chapters:
         claim: >-
           In Britain, about 1.8 million fixed mortgage deals are ending this year.
         detail: >-
-          About 1.8 million fixed-rate mortgages were due to end in 2026.
+          **About 1.8 million** fixed-rate mortgages were due to end in 2026.
         sources:
           - title: "Mortgage Solutions, June 26, 2026"
             url: https://www.mortgagesolutions.co.uk/mortgage-news/2026/06/26/borrowers-looking-at-short-term-solutions-as-fixed-rates-come-to-an-end/
@@ -495,8 +495,8 @@ chapters:
           If you fixed 5 years ago at around 2.5%, you could be looking at something closer to 6%
           now.
         detail: >-
-          The average five-year fixed rate was 2.54% in February 2021, according to Moneyfacts. On
-          October 5, 2026, the average five-year fix reached 6.00%, its highest in three years.
+          The average five-year fixed rate was **2.54%** in February 2021, according to Moneyfacts. On
+          October 5, 2026, the average five-year fix reached **6.00%**, its highest in three years.
         sources:
           - title: "Which?, February 18, 2026"
             url: https://www.which.co.uk/news/article/how-to-get-a-good-deal-when-remortgaging-aRlvK8e6LnxV
@@ -508,7 +508,7 @@ chapters:
         claim: >-
           In Australia, almost every mortgage is variable.
         detail: >-
-          Fewer than 5% of new and outstanding Australian mortgages are on fixed rates, according to
+          **Fewer than 5%** of new and outstanding Australian mortgages are on fixed rates, according to
           the Reserve Bank of Australia.
         sources:
           - title: "CommBank, May 2026"
@@ -523,7 +523,7 @@ chapters:
           gallon for the first time ever.
         detail: >-
           Brent crude went above $146 a barrel for the first time on July 3, 2008. By July 17, US
-          regular gas was at a record $4.114 a gallon, according to AAA.
+          regular gas was at a record **$4.114 a gallon**, according to AAA.
         sources:
           - title: "MercoPress, July 3, 2008"
             url: https://en.mercopress.com/2008/07/03/euro-zone-hikes-basic-rate-to-4-25-oil-at-new-record
@@ -536,7 +536,7 @@ chapters:
           Inflation in Europe had climbed to 4%, when the central bank’s goal is about 2%.
         detail: >-
           In his statement on July 3, 2008, European Central Bank President Jean-Claude Trichet put
-          euro area inflation at 4.0% for June 2008. The bank aims to keep inflation close to 2%.
+          euro area inflation at **4.0%** for June 2008. The bank aims to keep inflation **close to 2%**.
         sources:
           - title: "European Central Bank, press conference statement, July 3, 2008"
             url: https://www.ecb.europa.eu/press/pressconf/2008/html/is080703.en.html
@@ -547,7 +547,7 @@ chapters:
           Back in March 2008, a big American bank called Bear Stearns nearly went under and had to
           be rescued.
         detail: >-
-          On March 14, 2008, the Federal Reserve approved an emergency loan to Bear Stearns through
+          On March 14, 2008, the Federal Reserve approved an **emergency loan to Bear Stearns** through
           JPMorgan Chase, and on March 16 Bear Stearns agreed to merge with JPMorgan.
         sources:
           - title: "Federal Reserve, Bear Stearns, JPMorgan Chase, and Maiden Lane LLC"
@@ -560,8 +560,8 @@ chapters:
           behind about half of its mortgages.
         detail: >-
           The Federal Housing Finance Agency placed both companies into conservatorship on September
-          7, 2008. Between them, they backed or guaranteed roughly half of all outstanding US
-          mortgages.
+          7, 2008. Between them, they backed or guaranteed **roughly half of all outstanding US
+          mortgages**.
         sources:
           - title: "Federal Housing Finance Agency, September 7, 2008"
             url: https://www.fhfa.gov/news/statement/statement-of-fhfa-director-james-b.-lockhart-at-news-conference-announcing-conservatorship-of-fannie
@@ -573,7 +573,7 @@ chapters:
         claim: >-
           In America alone, about 8.7 million jobs disappeared.
         detail: >-
-          US payroll employment fell by 8.7 million between its January 2008 peak and its February
+          US payroll employment **fell by 8.7 million** between its January 2008 peak and its February
           2010 low.
         sources:
           - title: "US Bureau of Labor Statistics, Monthly Labor Review, October 2018"
@@ -584,7 +584,7 @@ chapters:
         claim: >-
           Home prices fell by more than a quarter.
         detail: >-
-          By early 2012, US home prices had fallen 34% from their July 2006 peak on the
+          By early 2012, US home prices had fallen **34%** from their July 2006 peak on the
           S&P/Case-Shiller index.
         sources:
           - title: "PBS NewsHour, March 27, 2012"
@@ -595,7 +595,7 @@ chapters:
         claim: >-
           Within a year, Europe’s central bank had slashed its rate all the way down to 1%.
         detail: >-
-          The European Central Bank’s main rate went from 4.25% in July 2008 to 1.00% in May 2009.
+          The European Central Bank’s main rate went from 4.25% in July 2008 to **1.00% in May 2009**.
         sources:
           - title: "European Central Bank, key interest rates"
             url: https://www.ecb.europa.eu/stats/policy_and_exchange_rates/key_ecb_interest_rates/html/index.en.html
@@ -607,8 +607,8 @@ chapters:
           one of the greatest policy mistakes of all time.
         detail: >-
           In a post on X in March 2026, Black said the European Central Bank’s decision to raise
-          rates in July 2008, on a day when oil peaked, was one of the greatest policy mistakes of
-          all time, as Stocktwits reported. He added that the bank was forced to cut rates by 3.25
+          rates in July 2008, on a day when oil peaked, was **one of the greatest policy mistakes of
+          all time**, as Stocktwits reported. He added that the bank was forced to cut rates by 3.25
           points after Lehman Brothers collapsed and oil fell to $40 a barrel.
         sources:
           - title: "Stocktwits, March 13, 2026"
@@ -622,7 +622,7 @@ chapters:
         detail: >-
           Provopoulos sat on the European Central Bank’s Governing Council in 2008. Looking back in
           2018, he told Bloomberg the hike was made because inflation was getting worse, and that
-          the crisis wasn’t foreseen. The video’s wording is a paraphrase, not a quote.
+          **the crisis wasn’t foreseen**. The video’s wording is a paraphrase, not a quote.
         sources:
           - title: "Bloomberg (via BloombergQuint), July 2018"
             url: https://www.bloombergquint.com/business/ecb-s-2008-rate-hike-revisited-the-crisis-it-didn-t-see-coming
@@ -632,7 +632,7 @@ chapters:
         claim: >-
           Oil has already come well off its April high, and they’re raising rates anyway.
         detail: >-
-          Brent closed at $98.28 on December 1, 2026, against $124.24 on April 30 and a peak of
+          Brent closed at **$98.28** on December 1, 2026, against $124.24 on April 30 and a peak of
           $138.21 on April 7.
         sources:
           - title: "FRED (Federal Reserve Bank of St. Louis), Brent crude daily prices"
@@ -647,7 +647,7 @@ chapters:
           in 50 years, and warned the world could be heading for a recession in 2023.
         detail: >-
           In September 2022, the World Bank said central banks were raising rates more in step with
-          each other than at any time in five decades, and that the world may be edging toward a
+          each other than **at any time in five decades**, and that the world may be edging toward a
           global recession in 2023.
         sources:
           - title: "World Bank, September 15, 2022"
@@ -659,7 +659,7 @@ chapters:
           In America, the average mortgage rate went from just over 3% to over 7% in less than a
           year.
         detail: >-
-          Freddie Mac’s average 30-year fixed rate was 3.22% on January 6, 2022, and 7.08% on
+          Freddie Mac’s average 30-year fixed rate was **3.22%** on January 6, 2022, and **7.08%** on
           October 27, 2022.
         sources:
           - title: "FRED, Freddie Mac 30-year fixed mortgage rate"
@@ -670,7 +670,7 @@ chapters:
         claim: >-
           In the end, that recession never came.
         detail: >-
-          In January 2024, the World Bank said the risk of a global recession had receded, largely
+          In January 2024, the World Bank said **the risk of a global recession had receded**, largely
           because of the strength of the US economy. It put global growth for 2023 at 2.6%.
         sources:
           - title: "World Bank, January 9, 2024"
@@ -682,7 +682,7 @@ chapters:
           In Britain, Liz Truss’s government announced huge tax cuts without saying how it would pay
           for them, and investors dumped British government bonds.
         detail: >-
-          The “mini-budget” on September 23, 2022 announced almost £45 billion a year of tax cuts,
+          The “mini-budget” on September 23, 2022 announced **almost £45 billion a year** of tax cuts,
           to be paid for with extra borrowing, according to the Institute for Fiscal Studies.
           Long-term UK government bond yields jumped over the following days.
         sources:
@@ -698,7 +698,7 @@ chapters:
           stepped in.
         detail: >-
           Falling bond prices pushed funds used by many final-salary pension schemes toward negative
-          value. The Bank of England began emergency bond buying on September 28, 2022, and later
+          value. The Bank of England began **emergency bond buying on September 28, 2022**, and later
           told Parliament that without it, a large number of those funds would have been worth less
           than nothing.
         sources:
@@ -714,8 +714,8 @@ chapters:
           in a single day. By the next morning, the bank had gone under, the biggest US bank failure
           since the financial crisis.
         detail: >-
-          Customers withdrew $42 billion from Silicon Valley Bank on March 9, 2023. Regulators shut
-          the bank on March 10, the biggest US bank failure since the 2008 financial crisis.
+          Customers withdrew **$42 billion** from Silicon Valley Bank on March 9, 2023. Regulators shut
+          the bank on **March 10**, the biggest US bank failure since the 2008 financial crisis.
         sources:
           - title: "CNBC, March 28, 2023"
             url: https://www.cnbc.com/2023/03/28/svb-customers-tried-to-pull-nearly-all-deposits-in-two-days-barr-says.html
@@ -732,9 +732,9 @@ chapters:
           funds and Silicon Valley Bank (claims 53 to 55).
         sourcesTitle: "See"
         sources:
-          - title: "Claims 40 to 46"
+          - title: "No. 40 to 46"
             claim: 40
-          - title: "Claims 53 to 55"
+          - title: "No. 53 to 55"
             claim: 53
 
       # Claim 57
@@ -743,8 +743,8 @@ chapters:
           In the summer of 2024, Japan raised its rate to just a quarter of a percent. A few days
           later, its stock market had its worst day since 1987.
         detail: >-
-          The Bank of Japan raised its policy rate to about 0.25% on July 31, 2024. On August 5, the
-          Nikkei 225 fell 12.4%, its worst day since the October 1987 crash.
+          The Bank of Japan raised its policy rate to about **0.25%** on July 31, 2024. On August 5, the
+          Nikkei 225 fell 12.4%, its **worst day since the October 1987 crash**.
         sources:
           - title: "Bank of Japan, July 31, 2024"
             url: https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2024/k240731a.pdf
@@ -758,8 +758,8 @@ chapters:
           did that was 1989.
         detail: >-
           Economists in a Reuters poll expect the Bank of Japan to raise its rate to 1.50% at its
-          December 17 to 18 meeting, which would make 2026 its first year with three hikes in 37
-          years.
+          December 17 to 18 meeting, which would make 2026 its **first year with three hikes in 37
+          years**.
         sources:
           - title: "investingLive (Reuters poll), November 2026"
             url: https://investinglive.com/central-banks/boj-tipped-to-hike-to-1-50-in-december-its-first-three-hike-year-in-37-years/
@@ -770,8 +770,8 @@ chapters:
           1989 was the year Japan’s stock market peaked, right before a crash it took 34 years to
           recover from.
         detail: >-
-          The Nikkei 225 closed at a record 38,915.87 on December 29, 1989. It didn’t close above
-          that level again until February 22, 2024, at 39,098.68.
+          The Nikkei 225 closed at a record 38,915.87 on **December 29, 1989**. It didn’t close above
+          that level again until **February 22, 2024**, at 39,098.68.
         sources:
           - title: "FRED (Federal Reserve Bank of St. Louis), Nikkei 225 daily prices"
             url: https://fred.stlouisfed.org/series/NIKKEI225
@@ -782,7 +782,7 @@ chapters:
           The yen got so weak in July that Japan spent a record 50 billion dollars in one day
           propping it up.
         detail: >-
-          Japan spent a record $50 billion on July 30, 2026 to support the yen, acting jointly with
+          Japan spent **a record $50 billion** on July 30, 2026 to support the yen, acting jointly with
           the United States for the first time since 1998, according to official data reported by
           the Wall Street Journal.
         sources:
@@ -795,7 +795,7 @@ chapters:
           The rate the US government pays to borrow for 10 years has been above 5% on more days this
           year than in any year since 2007.
         detail: >-
-          The 10-year Treasury yield closed above 5% on 27 days in 2026 through November 17,
+          The 10-year Treasury yield closed above 5% on **27 days** in 2026 through November 17,
           according to Treasury data compiled by 24/7 Wall St. No year since 2007, which had 29,
           comes close.
         sources:
@@ -811,7 +811,7 @@ chapters:
           mortgages has started to tick up, although it’s still low for now.
         detail: >-
           In its October 2026 Financial Stability Review, the Reserve Bank of Australia said arrears
-          rates “remain low despite a recent pick-up.”
+          rates “**remain low despite a recent pick-up**.”
         sources:
           - title: "Reserve Bank of Australia, Financial Stability Review, October 2026"
             url: https://www.rba.gov.au/publications/fsr/2026/oct/resilience-of-australian-households-and-businesses.html
@@ -824,8 +824,8 @@ chapters:
           In America, the best savings accounts are paying around 4%, while the average account pays
           less than half a percent.
         detail: >-
-          Top US high-yield savings accounts paid about 4.2% in October 2026, against a national
-          average of 0.37%.
+          Top US high-yield savings accounts paid about **4.2%** in October 2026, against a national
+          average of **0.37%**.
         sources:
           - title: "SuperMoney, updated October 9, 2026"
             url: https://www.supermoney.com/high-yield-savings-vs-cd
@@ -835,10 +835,10 @@ chapters:
         claim: >-
           On 20,000 dollars, that’s roughly 750 dollars a year you could be missing out on.
         detail: >-
-          $20,000 earns about $840 a year at 4.2% and about $74 at 0.37%, a difference of about
-          $766. Savings rates change over time, so check what your own account pays.
+          $20,000 earns about $840 a year at 4.2% and about $74 at 0.37%, **a difference of about
+          $766**. Savings rates change over time, so check what your own account pays.
         sources:
-          - title: "Our calculation, using the rates in claim 63"
+          - title: "Our math, using the rates in No. 63"
             claim: 63
 
   - title: "Close"
