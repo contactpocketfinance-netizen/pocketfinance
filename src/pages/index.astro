@@ -6,7 +6,7 @@ import Base from '../layouts/Base.astro';
 import HeroTitle from '../components/HeroTitle.astro';
 import PocketVideo from '../components/PocketVideo.astro';
 import CommunityBand from '../components/CommunityBand.astro';
-import { site, youtubeUrl, youtubeVideosUrl } from '../site.config';
+import { site, youtubeUrl, youtubeSubscribeUrl, youtubeVideosUrl } from '../site.config';
 import { getLatestVideos } from '../lib/youtube';
 import { getSourcesPages } from '../lib/datasheets';
 
@@ -25,7 +25,7 @@ const { eyebrow, intro } = site.hero;
       <HeroTitle />
       <p class="intro muted">{intro}</p>
       <div class="hero-actions">
-        <a href={youtubeUrl} class="btn btn-primary" target="_blank" rel="noopener">Subscribe on YouTube</a>
+        <a href={youtubeSubscribeUrl} class="btn btn-primary" target="_blank" rel="noopener">Subscribe on YouTube</a>
         <a href="/receipts" class="btn">Check our receipts</a>
       </div>
     </div>
@@ -73,7 +73,12 @@ const { eyebrow, intro } = site.hero;
           ) : (
             <p class="empty-title">The newest videos are on YouTube.</p>
           )}
-          <a href={youtubeUrl} class="btn btn-primary" target="_blank" rel="noopener">
+          <a
+            href={feed.status === 'live' ? youtubeSubscribeUrl : youtubeUrl}
+            class="btn btn-primary"
+            target="_blank"
+            rel="noopener"
+          >
             {feed.status === 'live' ? 'Subscribe on YouTube' : 'Watch on YouTube'}
           </a>
         </div>

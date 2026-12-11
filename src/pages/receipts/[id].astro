@@ -39,7 +39,8 @@ function range({ claims }: Chapter): string {
 
 <Base
   title={`Receipts: ${d.title}`}
-  description={d.summary ?? `Every claim in the ${site.name} video “${d.title}”, in order, with the source behind it.`}
+  description={d.summary ??
+    `Check ${site.host}’s numbers from “${d.title}”: the receipt for ${claims.length === 1 ? 'its one claim' : `all ${claims.length} claims`}.`}
   image={d.videoId ? thumbnailUrl(d.videoId) : undefined}
   type="article"
 >
@@ -49,7 +50,7 @@ function range({ claims }: Chapter): string {
     <header class="head">
       <h1>{d.title}</h1>
       <p class="lede">
-        Every claim {site.host} makes in the video, in the order she makes it, with the source behind it.
+        You heard it in the video. Here’s the proof behind each claim{hasChapters ? ', chapter by chapter' : ''}.
       </p>
       <p class="checked">
         {count(claims.length, 'claim')} from {count(sourceCount, 'source')}, checked on{' '}
@@ -165,17 +166,17 @@ function range({ claims }: Chapter): string {
     <aside class="receipt-lift box closing">
       <div class="receipt">
         <p class="fix">
-          Spotted a mistake? Tell us in{' '}
+          Think a receipt’s wrong? Comment its number{' '}
           {
             videoUrl ? (
               <a href={videoUrl} target="_blank" rel="noopener">
-                the video’s comments
+                under the video
               </a>
             ) : (
-              'the video’s comments'
+              'under the video'
             )
           }{' '}
-          and we’ll correct this page.
+          and we’ll fix it here.
         </p>
         <p class="muted">
           This page and the video are general information, not financial advice. Everyone’s situation is different,
