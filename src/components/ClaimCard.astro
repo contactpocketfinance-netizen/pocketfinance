@@ -263,8 +263,18 @@ const sourcesName = c.sourcesTitle ?? (c.sources.length === 1 ? 'Source' : 'Sour
       display: none;
     }
 
+    /* On paper, each source's web address prints on its own line under its name. */
+    .tag {
+      display: block;
+    }
+
+    .arrow {
+      display: none;
+    }
+
     .tag[href^='http']::after {
-      content: ' (' attr(href) ')';
+      content: attr(href);
+      display: block;
       color: var(--color-muted);
       font-size: 0.8em;
     }
