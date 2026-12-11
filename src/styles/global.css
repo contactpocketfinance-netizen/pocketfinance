@@ -320,21 +320,29 @@ a {
 }
 
 .receipt {
-  /* The width of one tooth of the zigzag. Teeth are half as tall as they're wide. */
-  --tooth: 22px;
+  /* The teeth of the zigzag: how wide each one is, and how far it points down. */
+  --tooth: 20px;
+  --tooth-depth: 6px;
   /* A dashed line across the receipt, between its parts. */
   --rule: 2px dashed #cdcdcd;
   /*
    * The zigzag edge, as a mask: a strip of teeth along the bottom, and solid
    * paper above it. Keeping the teeth in their own strip stops a hairline of
-   * paper showing under them on some screens.
+   * paper showing under them on some screens. Each tooth is a wedge of paper
+   * from the top corners of its tile down to the middle of its bottom edge.
    */
+  --tooth-angle: atan2(var(--tooth) / 2, var(--tooth-depth));
   --zigzag:
-    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / var(--tooth)
-      calc(var(--tooth) / 2) repeat-x,
-    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--tooth) / 2 + 1px) no-repeat;
+    conic-gradient(
+        from calc(-1 * var(--tooth-angle)) at bottom,
+        #0000,
+        #000 1deg calc(2 * var(--tooth-angle) - 1deg),
+        #0000 calc(2 * var(--tooth-angle))
+      )
+      50% 100% / var(--tooth) var(--tooth-depth) repeat-x,
+    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--tooth-depth) + 1px) no-repeat;
 
-  padding: 18px clamp(16px, 3vw, 24px) calc(20px + var(--tooth) / 2);
+  padding: 18px clamp(16px, 3vw, 24px) calc(20px + var(--tooth-depth));
   border-radius: 6px 6px 0 0;
   background: var(--color-surface);
   -webkit-mask: var(--zigzag);
