@@ -48,11 +48,12 @@ export const site = {
   /** How many videos the home page shows, newest first, each in its own pocket. */
   latestCount: 6,
 
-  disclaimer:
-    "Pocket Finance is for education only and isn't financial advice. We never tell anyone to buy or sell anything.",
+  disclaimer: "Pocket Finance explains the money news. It isn't financial advice.",
 } as const;
 
 export const youtubeUrl = `https://www.youtube.com/${site.youtube.handle}`;
+/** Opens the channel with YouTube's "Subscribe?" prompt. */
+export const youtubeSubscribeUrl = `${youtubeUrl}?sub_confirmation=1`;
 export const youtubeVideosUrl = `${youtubeUrl}/videos`;
 
 /**
