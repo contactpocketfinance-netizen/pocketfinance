@@ -11,11 +11,24 @@ export interface Chapter {
   claims: NumberedClaim[];
 }
 
+/** The day a receipts page's video came out, or until then the day its figures were checked. */
+const dateOf = (d: Datasheet) => (d.data.published ?? d.data.dataAsOf).getTime();
+
 /** Every receipts page that should be on the site, newest first. Drafts only show locally. */
 export async function getDatasheets(): Promise<Datasheet[]> {
   const all = await getCollection('datasheets', ({ data }) => import.meta.env.DEV || !data.draft);
-  const date = (d: Datasheet) => (d.data.published ?? d.data.dataAsOf).getTime();
-  return all.sort((a, b) => date(b) - date(a));
+  return all.sort((a, b) => dateOf(b) - dateOf(a));
+}
+
+/**
+ * The number printed at the top of each receipts page: 1 for the oldest video,
+ * 2 for the next, and so on. Drafts get theirs when they're published.
+ */
+export function receiptNumbers(sheets: Datasheet[]): Map<string, number> {
+  const published = sheets
+    .filter((s) => !s.data.draft)
+    .sort((a, b) => dateOf(a) - dateOf(b) || a.id.localeCompare(b.id));
+  return new Map(published.map((s, i) => [s.id, i + 1]));
 }
 
 /** The address of each video's receipts page, by YouTube video ID, for the "See receipts" buttons. */

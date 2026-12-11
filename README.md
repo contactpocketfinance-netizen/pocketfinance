@@ -3,7 +3,7 @@
 The site for the Pocket Finance YouTube channel, at **pocketfinance.online**.
 
 - **Home page:** what the channel is, and its latest videos, newest first, each tucked into its own pocket like the one in the logo, with its title and buttons on the front (read from YouTube automatically).
-- **Receipts** (`/receipts`): one page per video listing every claim it makes, in order, each on its own receipt with a label and the source behind it. Old `/sources` links redirect there.
+- **Receipts** (`/receipts`): one page per video listing every claim it makes, in order, each on its own numbered receipt with a stamp saying what kind of claim it is and the sources behind it. Old `/sources` links redirect there.
 
 Built with [Astro](https://astro.build) and hosted on **Cloudflare Workers** (free plan). Every push to the `main` branch on GitHub goes live automatically within a couple of minutes.
 
@@ -19,8 +19,9 @@ Built with [Astro](https://astro.build) and hosted on **Cloudflare Workers** (fr
 | The pockets the videos sit in (how much of each video shows, how far it lifts, the pocket's shape, the room for the words on the front) | the numbers under "The pocket" in `src/components/PocketVideo.astro` |
 | How many videos the home page shows | `latestCount` in `src/site.config.ts` |
 | How the headline's words change (speed, motion) | `src/components/HeroTitle.astro` |
-| Claim labels ("Sourced", "Quote", "Expected", "Our view"...) and what they mean | `claimLabels` in `src/site.config.ts` |
-| How a receipts page looks | `src/pages/receipts/[id].astro`, and `src/components/ClaimCard.astro` for each claim |
+| The stamps on claims ("On record", "In their words", "Forecast", "Our math"...) and what they mean | `claimLabels` in `src/site.config.ts` |
+| How the stamps look (ink colour, outline, speckled print) | the "Stamps" section in `src/styles/global.css`, and `src/components/Stamp.astro` for the "?" that explains a stamp when it's tapped |
+| How a receipts page looks | `src/pages/receipts/[id].astro`, and `src/components/ClaimCard.astro` for each claim (including its "She said" and "The receipt" headings) |
 | The receipt look (white paper, zigzag edge, lifted shadow) | the "Receipts" section in `src/styles/global.css`; `--tooth` and `--tooth-depth` set how wide and how deep the zigzag's teeth are |
 | The stitching on cards and buttons | the "Stitching" section and the `--stitch` tokens in `src/styles/global.css` |
 
@@ -41,18 +42,20 @@ Fredoka is served from the site itself (the `@fontsource-variable/fredoka` packa
 ## Adding a receipts page for a video
 
 1. Copy `src/content/datasheets/_template.yaml` to a new file in the same folder. The file name is the page's address: `every-central-bank-just-turned-against-you.yaml` is at `pocketfinance.online/receipts/every-central-bank-just-turned-against-you`.
-2. Fill it in chapter by chapter, with the claims in the order the video makes them. The claims are numbered automatically, and the page counts the claims and sources itself. Each claim gets a `label`:
-   - `sourced`: the fact comes from the source linked under it.
-   - `quote`: someone's exact words, checked against the source.
-   - `reported`: what someone said, as a news outlet reported it or in our own words.
-   - `expected`: a forecast or market expectation at the time. It can change.
-   - `calculation`: a number we worked out from sourced figures, with the working shown (shown as "Our calculation").
-   - `example`: a simplified illustration, not a real figure.
-   - `view`: Summer's reading of the evidence, not a measured fact (shown as "Our view").
+2. Fill it in chapter by chapter, with the claims in the order the video makes them. The claims are numbered automatically (No. 1, No. 2...), and the page counts the claims and sources itself. Each claim gets a `label`, which sets the stamp it gets on the page:
+   - `sourced` ("On record"): the fact comes from the source linked under it.
+   - `quote` ("In their words"): someone's exact words, checked against the source.
+   - `reported` ("News report"): what someone said, as a news outlet reported it or in our own words.
+   - `expected` ("Forecast"): a forecast or market expectation at the time. It can change.
+   - `calculation` ("Our math"): a number we worked out from sourced figures, with the working shown.
+   - `example` ("For example"): a simplified illustration, not a real figure.
+   - `view` ("Summer's take"): Summer's reading of the evidence, not a measured fact.
 
-   A source is either a web page (`url:`) or another claim on the same page (`claim:` and its number).
+   In a claim's `detail`, put the key number in `**bold**` and it's highlighted on the receipt. A source is either a web page (`url:`) or another claim on the same page (`claim:` and its number). For a story that's still moving, `stamp:` puts a word or two in a big stamp at the top (for example "Still moving"), next to the `notice`.
 3. Push to `main`. The page goes live and is listed on `/receipts`. `draft: true` keeps a page off the live site while it's being written.
 4. Once the video is on YouTube, add its `videoId` (the 11 characters after `v=` in the link) and its `published` date. The page then shows the video and a "Watch the video on YouTube" button, and the video's card on the home page gets a "See receipts" button.
+
+Each page is printed as a numbered receipt: No. 001 is the oldest video, and new pages get the next number when they're published. Every claim has its own link, `#no-` and its number (`.../receipts/every-central-bank-just-turned-against-you#no-24`), and older `#claim-24` links still land on it. On wide screens the chapters sit in a list on the left that follows the reader down the page; on phones they're listed above the first claim. How the claims were checked, what the stamps mean and how to report a mistake are in "The fine print" at the end.
 
 Text fields take simple Markdown: `**bold**`, `*italic*`, `[link text](https://...)`, and a blank line for a new paragraph. If something is wrong, the build stops with a message naming the file and the field, and the live site stays as it was.
 

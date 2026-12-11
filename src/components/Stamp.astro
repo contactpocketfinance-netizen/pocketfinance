@@ -1,0 +1,96 @@
+---
+/**
+ * A claim's label, inked on like a rubber stamp (see .stamp in global.css).
+ * Given the id of the line that explains it, the stamp is a button that shows
+ * and hides that line.
+ */
+import { claimLabels, type ClaimLabel } from '../site.config';
+
+interface Props {
+  label: ClaimLabel;
+  /** The id of the line that explains the stamp. Leave out for a stamp that's only printed. */
+  controls?: string;
+}
+
+const { label, controls } = Astro.props;
+const name = claimLabels[label].name;
+---
+
+{
+  controls ? (
+    <button type="button" class="stamp-button" aria-expanded="false" aria-controls={controls} data-stamp>
+      <span class={`stamp stamp-${label}`}>{name}</span>
+      <span class="hint" aria-hidden="true">?</span>
+      <span class="visually-hidden">: what this stamp means</span>
+    </button>
+  ) : (
+    <span class={`stamp stamp-${label}`}>{name}</span>
+  )
+}
+
+<script>
+  // Tapping a stamp shows what it means, and tapping it again hides that.
+  document.addEventListener('click', (event) => {
+    const button = event.target instanceof Element ? event.target.closest('button[data-stamp]') : null;
+    const meaning = button && document.getElementById(button.getAttribute('aria-controls') ?? '');
+    if (!button || !meaning) return;
+    const open = button.getAttribute('aria-expanded') !== 'true';
+    button.setAttribute('aria-expanded', String(open));
+    meaning.hidden = !open;
+  });
+</script>
+
+<style>
+  .stamp-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: -4px;
+    padding: 4px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .stamp-button:focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  /* A small "?" next to the stamp, so it's clear there's more to see. */
+  .hint {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border: 1.5px dashed var(--color-muted);
+    border-radius: 50%;
+    color: var(--color-muted);
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  /* Open: the stamp is inked in solid. */
+  .stamp-button[aria-expanded='true'] .stamp {
+    background: var(--ink);
+    color: var(--color-surface);
+  }
+
+  .stamp-button[aria-expanded='true'] .hint,
+  .stamp-button:hover .hint {
+    border-style: solid;
+    border-color: var(--color-ink);
+    color: var(--color-ink);
+  }
+
+  @media print {
+    .hint {
+      display: none;
+    }
+  }
+</style>

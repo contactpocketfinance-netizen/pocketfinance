@@ -23,9 +23,12 @@ draft: true
 # summary: >-
 #   The sources behind every number in the video.
 
-# Optional: a box at the top, e.g. when the story is still moving.
+# Optional: a word or two in a big stamp at the top, and a note next to it,
+# e.g. when the story is still moving.
+stamp: Still moving
 notice: |
-  **This story is still moving.** Anything marked Expected could change.
+  Anything stamped Forecast could change. This page shows what was known on
+  December 3, 2026.
 
 # Optional: "How we checked this", where the data comes from and how figures
 # were worked out.
@@ -39,17 +42,19 @@ method: |
 #   Market figures are the closing prices of December 2, 2026.
 
 # The claims, chapter by chapter, in the order the video makes them. They're
-# numbered 1, 2, 3... across the whole page automatically, and the page counts
-# the claims and sources itself.
+# numbered No. 1, No. 2... across the whole page automatically, and the page
+# counts the claims and sources itself.
 #
-# label is one of:
-#   sourced      the fact comes from the source linked under it
-#   quote        someone's exact words, checked against the source
-#   reported     what someone said, as a news outlet reported it or in our own words
-#   expected     a forecast or market expectation at the time; it can change
-#   calculation  a number we worked out from sourced figures; show the working
-#   example      a simplified illustration, not a real figure
-#   view         Summer's reading of the evidence, not a measured fact
+# label is one of these, and sets the stamp the claim gets on the page:
+#   sourced      On record: the fact comes from the source linked under it
+#   quote        In their words: someone's exact words, checked against the source
+#   reported     News report: what someone said, as a news outlet reported it or in our own words
+#   expected     Forecast: a forecast or market expectation at the time; it can change
+#   calculation  Our math: a number we worked out from sourced figures; show the working
+#   example      For example: a simplified illustration, not a real figure
+#   view         Summer's take: Summer's reading of the evidence, not a measured fact
+#
+# In detail, put the key number in **bold** and it's highlighted on the receipt.
 #
 # A video without chapters can leave out "chapters:" and list "claims:" directly.
 chapters:
@@ -60,8 +65,8 @@ chapters:
         claim: >-
           The claim as the video says it.
         detail: >-
-          What the source says, with the exact figure and the date, so a reader can
-          check it in a few seconds.
+          What the source says, with the **exact figure** and the date, so a reader
+          can check it in a few seconds.
         sources:
           - title: "Publisher, December 2, 2026"
             url: https://example.com/article
@@ -74,7 +79,7 @@ chapters:
           The working: the figures it starts from, and the result.
         sources:
           # A link to another claim on this page, by its number.
-          - title: "Our calculation, using the figures in claim 1"
+          - title: "Our math, using the figures in No. 1"
             claim: 1
 
   - title: "Chapter 1: A chapter with nothing to source"
@@ -99,8 +104,9 @@ chapters:
           Summer's own reading of the evidence.
         detail: >-
           What it's based on.
-        # The heading over the sources, if it isn't "Source" or "Sources".
+        # Optional: a word in front of the sources, e.g. "See" when they're
+        # other claims on this page.
         sourcesTitle: "See"
         sources:
-          - title: "Claims 1 to 2"
+          - title: "No. 1 to 2"
             claim: 1

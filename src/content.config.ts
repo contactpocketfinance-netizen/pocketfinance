@@ -15,10 +15,10 @@ const claim = z.object({
   label: z.enum(labels),
   /** The claim as the video makes it. */
   claim: z.string(),
-  /** What the source actually says, and how it backs the claim. */
+  /** The receipt: what the source actually says, with the key number in **bold** so it's highlighted. */
   detail: z.string().optional(),
   sources: z.array(source).default([]),
-  /** The heading over the sources, if it isn't "Source" or "Sources" (for example "See"). */
+  /** A word in front of the sources, for example "See" when they're other claims on the page. */
   sourcesTitle: z.string().optional(),
   /** Shown instead of a source list when there's nothing to link. */
   sourceNote: z.string().optional(),
@@ -53,11 +53,13 @@ const datasheets = defineCollection({
       draft: z.boolean().default(false),
       /** One or two sentences for search results and link previews. */
       summary: z.string().optional(),
-      /** A box at the top, e.g. when the story is still moving. */
+      /** A word or two stamped on the receipt at the top, e.g. "Still moving". */
+      stamp: z.string().optional(),
+      /** A note on the receipt at the top, e.g. why the figures could still change. */
       notice: z.string().optional(),
       /** Where the data comes from and how the figures were worked out. */
       method: z.string().optional(),
-      /** Anything else readers should know before the claims (prices on a given day, definitions). */
+      /** Anything else readers should know (prices on a given day, definitions), shown under the method. */
       notes: z.string().optional(),
       /** The claims, chapter by chapter, in the order the video makes them... */
       chapters: z.array(chapter).optional(),
