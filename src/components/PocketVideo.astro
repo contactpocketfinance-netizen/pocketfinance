@@ -8,14 +8,18 @@
  * - while the pocket is pressed on a touch screen,
  * - while one of its buttons has keyboard focus (Tab).
  *
- * The title, views, date and buttons are printed on the front of the pocket.
+ * The title, when it came out ("Today", "Yesterday", "Wednesday") and the
+ * Watch button are printed on the front of the pocket. The newest video gets a
+ * "New" stamp there too, and a video with receipts has a slip of receipt paper
+ * tucked in behind it, sticking up out of the pocket: it links to the receipts.
  *
  * The pocket is drawn here in units, about one unit to a pixel with three
  * cards across a laptop screen. The drawing and the words scale together with
  * the card. The numbers under "The pocket" change how it looks.
  */
 import Thumbnail from './Thumbnail.astro';
-import { formatShortDate, formatViews } from '../lib/format';
+import { site } from '../site.config';
+import { whenLabel } from '../lib/when';
 import type { Video } from '../lib/youtube';
 
 interface Props {
@@ -24,9 +28,11 @@ interface Props {
   sourcesHref?: string;
   /** Load the thumbnail straight away: for the cards near the top of the page. */
   eager?: boolean;
+  /** Stamp "New" on the pocket. */
+  isNew?: boolean;
 }
 
-const { video, sourcesHref, eager = false } = Astro.props;
+const { video, sourcesHref, eager = false, isNew = false } = Astro.props;
 
 // --- The pocket ---
 /** The video's width. It's 16:9. */
@@ -56,6 +62,21 @@ const BOTTOM_ROUND = 20;
 const STITCH = 7;
 /** Room between the stitching and the words. */
 const PADDING = 10;
+
+// --- The receipt tucked in behind the video ---
+/** Its size. Everything below the top of the video is hidden behind it. */
+const RECEIPT_W = 96;
+const RECEIPT_H = 120;
+/** How far it sticks up above the video, and how far in from the video's right edge it is. */
+const RECEIPT_PEEK = 30;
+const RECEIPT_IN = 18;
+/** The teeth along its top edge, like the bottom of the receipts on the receipts pages. */
+const TOOTH = 8;
+const TOOTH_DEPTH = 5;
+/** How much further it comes out than the video when the pocket is hovered, pressed or focused. */
+const RECEIPT_EXTRA = 6;
+/** Width of its outline. */
+const RECEIPT_LINE = 2.5;
 
 // --- Working out the shapes ---
 // The video's top left corner is at 0 0, and the pocket's outline runs from x = 0 to x = width.
@@ -148,10 +169,11 @@ const stitchPath = `M${num(STITCH)} ${num(hemY)}${anticlockwise
   .map((i) => `L${at(seam[i]!.to)}${arc(seam[i]!, true)}`)
   .join('')}L${num(width - STITCH)} ${num(hemY)}H${num(width - EAR)}${curve(hemY, EAR)}Z`;
 
-// The drawing's box: room above the video for it to lift, and round the outline for its width and the shadow.
+// The drawing's box: room above the video for it to lift and for the receipt, and round the outline for its
+// width and the shadow.
 const box = {
   x: -(LINE / 2 + 4),
-  y: -Math.ceil(LIFT * VIDEO_H + 8),
+  y: -Math.ceil(Math.max(LIFT * VIDEO_H + 8, RECEIPT_PEEK + 4)),
   right: width + LINE / 2 + 4,
   bottom: Math.ceil(flat + LINE / 2 + 10),
 };
@@ -167,6 +189,16 @@ const words = {
   bottom: bottom + PADDING / 2,
 };
 
+// The receipt: its outline, with a zigzag along the top, and where it sits.
+const teeth = Math.round(RECEIPT_W / TOOTH);
+const zigzag = Array.from({ length: teeth }, (_, i) => {
+  const x = (i * RECEIPT_W) / teeth;
+  const half = RECEIPT_W / teeth / 2;
+  return `L${num(x + half)} 0L${num(x + 2 * half)} ${TOOTH_DEPTH}`;
+}).join('');
+const receiptPath = `M0 ${TOOTH_DEPTH}${zigzag}V${RECEIPT_H}H0Z`;
+const receipt = { x: SIDE + VIDEO_W - RECEIPT_IN - RECEIPT_W, y: -RECEIPT_PEEK };
+
 const percent = (v: number) => `${num(v * 100)}%`;
 const style = [
   `--ratio: ${num(boxW)} / ${num(boxH)}`,
@@ -177,10 +209,13 @@ const style = [
   `--words-top: ${percent((words.top - box.y) / boxH)}`,
   `--words-side: ${percent((words.side - box.x) / boxW)}`,
   `--words-bottom: ${percent((box.bottom - words.bottom) / boxH)}`,
+  `--receipt-x: ${percent((receipt.x - box.x) / boxW)}`,
+  `--receipt-y: ${percent((receipt.y - box.y) / boxH)}`,
+  `--receipt-w: ${percent(RECEIPT_W / boxW)}`,
+  `--receipt-h: ${percent(RECEIPT_H / boxH)}`,
+  `--receipt-lift: -${percent((LIFT * VIDEO_H + RECEIPT_EXTRA) / RECEIPT_H)}`,
+  `--receipt-label-top: ${percent((TOOTH_DEPTH + 5) / RECEIPT_H)}`,
 ].join('; ');
-
-// --- The words on the front ---
-const meta = video.views !== undefined ? `${formatViews(video.views)} views` : undefined;
 ---
 
 <li class="pocket-card" style={style}>
@@ -203,11 +238,12 @@ const meta = video.views !== undefined ? `${formatViews(video.views)} views` : u
   </a>
 
   <div class="words">
-    <h3 class="title">{video.title}</h3>
+    <h3 class="title">{isNew && <span class="visually-hidden">New: </span>}{video.title}</h3>
     <p class="meta">
-      {meta}
-      {meta && ' · '}
-      <time datetime={video.published.toISOString()}>{formatShortDate(video.published)}</time>
+      {/* The page is made with a best guess at the visitor's time zone; the script below puts in theirs. */}
+      <time datetime={video.published.toISOString()} data-when>
+        {whenLabel(video.published, new Date(), site.timeZone)}
+      </time>
     </p>
     <div class="actions">
       <a href={video.url} class="btn" target="_blank" rel="noopener">
@@ -216,18 +252,47 @@ const meta = video.views !== undefined ? `${formatViews(video.views)} views` : u
         </svg>
         Watch<span class="visually-hidden"> "{video.title}" on YouTube</span>
       </a>
-      {
-        sourcesHref && (
-          <a href={sourcesHref} class="btn btn-secondary">
-            See receipts<span class="visually-hidden"> for {video.title}</span>
-          </a>
-        )
-      }
     </div>
+    {
+      isNew && (
+        <span class="stamp new-stamp" aria-hidden="true">
+          New
+        </span>
+      )
+    }
   </div>
+
+  {
+    sourcesHref && (
+      <a class="tucked" href={sourcesHref}>
+        <svg viewBox={`0 0 ${RECEIPT_W} ${RECEIPT_H}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path class="paper" d={receiptPath} stroke-width={RECEIPT_LINE} />
+        </svg>
+        <span class="tucked-label">
+          <span class="visually-hidden">See the </span>Receipts<span class="visually-hidden"> for {video.title}</span>
+        </span>
+      </a>
+    )
+  }
 </li>
 
 <script>
+  import { whenLabel } from '../lib/when';
+
+  // Each pocket says when its video came out, counted in the visitor's own time
+  // zone. Again when the page comes back from the browser's back/forward cache,
+  // in case the day has changed since.
+  const relabel = () => {
+    const now = new Date();
+    for (const time of document.querySelectorAll<HTMLTimeElement>('time[data-when]')) {
+      time.textContent = whenLabel(new Date(time.dateTime), now);
+    }
+  };
+  relabel();
+  addEventListener('pageshow', (e) => {
+    if (e.persisted) relabel();
+  });
+
   // Touch screens: the video comes out while a finger is held on the pocket
   // and goes back in when it's lifted. (With a mouse, hovering does this.)
   for (const pocket of document.querySelectorAll<HTMLElement>('[data-pocket]')) {
@@ -255,11 +320,33 @@ const meta = video.views !== undefined ? `${formatViews(video.views)} views` : u
   /* The card is the drawing's box, and the words are sized to its width. It's never wider than 360 pixels. */
   .pocket-card {
     position: relative;
+    isolation: isolate;
     justify-self: center;
     width: 100%;
     max-width: 360px;
     aspect-ratio: var(--ratio);
     container-type: inline-size;
+  }
+
+  /* Back to front: the inside of the pocket, the receipt, the video, the front, the words. */
+  .back {
+    z-index: 1;
+  }
+
+  .tucked {
+    z-index: 2;
+  }
+
+  .slot {
+    z-index: 3;
+  }
+
+  .front {
+    z-index: 4;
+  }
+
+  .words {
+    z-index: 5;
   }
 
   .pocket {
@@ -273,12 +360,21 @@ const meta = video.views !== undefined ? `${formatViews(video.views)} views` : u
     -webkit-tap-highlight-color: transparent;
   }
 
+  /*
+   * The drawings fill the card, but only what's drawn takes a click, so the bit
+   * of receipt showing above the video gets its own.
+   */
   .pocket svg {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     overflow: visible;
+    pointer-events: none;
+  }
+
+  .pocket path {
+    pointer-events: visiblePainted;
   }
 
   /* Where the video sits in the pocket. */
@@ -296,13 +392,14 @@ const meta = video.views !== undefined ? `${formatViews(video.views)} views` : u
     transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
+  /* The video comes out when the pocket is hovered or pressed or Watch has keyboard focus, but not for the receipt. */
   .pocket.lifted .video,
-  .pocket-card:has(:focus-visible) .video {
+  .pocket-card:has(.words :focus-visible) .video {
     transform: translateY(var(--lift));
   }
 
   @media (hover: hover) {
-    .pocket-card:hover .video {
+    .pocket-card:hover:not(:has(.tucked:hover)) .video {
       transform: translateY(var(--lift));
     }
 
@@ -416,5 +513,100 @@ const meta = video.views !== undefined ? `${formatViews(video.views)} views` : u
     height: 1em;
     margin-left: -0.15em;
     fill: currentColor;
+  }
+
+  /* "New", stamped in black ink on the front of the newest video's pocket, beside the Watch button. */
+  .new-stamp {
+    --ink: var(--color-ink);
+    --tilt: -9deg;
+    position: absolute;
+    left: 2%;
+    /* Clear of the stitching where the bottom corner is cut off. */
+    bottom: 0.9em;
+    padding: 3px 9px 2px;
+    border-width: 3px;
+    font-size: clamp(0.82rem, 4.8cqi, 1.02rem);
+  }
+
+  /*
+   * The receipt tucked in behind the video. It's a link to the video's
+   * receipts. It comes out with the video, a little further so it still shows,
+   * and on its own when it's hovered or has keyboard focus.
+   */
+  .tucked {
+    position: absolute;
+    top: var(--receipt-y);
+    left: var(--receipt-x);
+    width: var(--receipt-w);
+    height: var(--receipt-h);
+    color: var(--color-ink);
+    text-decoration: none;
+    transform: rotate(4deg);
+    transform-origin: 50% 100%;
+    transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* A bigger area to tap or click than the bit of paper showing: it reaches up above the receipt. */
+  .tucked::before {
+    content: '';
+    position: absolute;
+    inset: -12px -8px 0;
+  }
+
+  .tucked svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .paper {
+    fill: var(--color-surface);
+    stroke: var(--color-ink);
+    stroke-linejoin: round;
+  }
+
+  /* "RECEIPTS", printed in the till font like the receipts pages. */
+  .tucked-label {
+    position: absolute;
+    top: var(--receipt-label-top);
+    left: 0;
+    right: 0;
+    font-family: var(--font-mono);
+    font-size: clamp(0.62rem, 3.2cqi, 0.75rem);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    line-height: 1.2;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .pocket.lifted ~ .tucked,
+  .pocket-card:has(:focus-visible) .tucked {
+    transform: translateY(var(--receipt-lift)) rotate(4deg);
+  }
+
+  @media (hover: hover) {
+    .pocket-card:hover .tucked {
+      transform: translateY(var(--receipt-lift)) rotate(4deg);
+    }
+
+    .tucked:hover .tucked-label {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+  }
+
+  .tucked:focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tucked {
+      transition: transform 0.2s ease-out;
+    }
   }
 </style>

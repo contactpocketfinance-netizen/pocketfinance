@@ -8,8 +8,8 @@
 title: "The video's title, exactly as it is on YouTube"
 
 # Add these two once the video is on YouTube. videoId is the 11 characters after
-# "v=" in the video's link. With it, the page shows the video, and the video's
-# card on the home page gets a "See receipts" button.
+# "v=" in the video's link. With it, the page shows the video, and a receipt
+# sticks up out of the video's pocket on the home page, linking here.
 # videoId: XXXXXXXXXXX
 # published: 2026-12-04
 

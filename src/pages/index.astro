@@ -16,6 +16,10 @@ const [feed, sourcesPages] = await Promise.all([getLatestVideos(), getSourcesPag
 Astro.response.headers.set('Cache-Control', 'public, max-age=300');
 
 const { eyebrow, intro } = site.hero;
+
+// The newest video gets a "New" stamp while it's less than `newForDays` old.
+const newest = feed.videos[0];
+const newestIsNew = newest !== undefined && Date.now() - newest.published.getTime() < site.newForDays * 86_400_000;
 ---
 
 <Base>
@@ -35,10 +39,9 @@ const { eyebrow, intro } = site.hero;
     <div class="section-head">
       <div>
         {eyebrow && <p class="eyebrow videos-eyebrow">{eyebrow}</p>}
-        <h2 id="videos-title">Catch Us On YouTube</h2>
-        <p class="muted">A new money story every day.</p>
+        <h2 id="videos-title">Fresh Out of the Pocket</h2>
       </div>
-      <a href={youtubeVideosUrl} class="btn" target="_blank" rel="noopener">All videos</a>
+      <a href={youtubeVideosUrl} class="btn" target="_blank" rel="noopener">View All Videos</a>
     </div>
 
     {
@@ -60,7 +63,12 @@ const { eyebrow, intro } = site.hero;
       feed.videos.length > 0 ? (
         <ul class="pockets" role="list" style={`--count: ${feed.videos.length}`}>
           {feed.videos.map((video, i) => (
-            <PocketVideo video={video} sourcesHref={sourcesPages.get(video.id)} eager={i < 3} />
+            <PocketVideo
+              video={video}
+              sourcesHref={sourcesPages.get(video.id)}
+              eager={i < 3}
+              isNew={i === 0 && newestIsNew}
+            />
           ))}
         </ul>
       ) : (
@@ -94,9 +102,10 @@ const { eyebrow, intro } = site.hero;
     padding-block: clamp(40px, 8vw, 96px) clamp(16px, 4vw, 40px);
   }
 
-  /* The headline's size follows this box's width (see HeroTitle.astro). */
+  /* Centred, with nothing beside it. The headline's size follows this box's width (see HeroTitle.astro). */
   .hero-copy {
     container-type: inline-size;
+    text-align: center;
   }
 
   /* Close enough under the hero that the newest videos start to show on a laptop screen. */
@@ -104,20 +113,21 @@ const { eyebrow, intro } = site.hero;
     padding-top: clamp(32px, 5vw, 56px);
   }
 
-  /* "New Uploads Daily": above the headline on wide screens, above "Catch Us On YouTube" on phones. */
+  /* "New Uploads Daily": above the headline on wide screens, above "Fresh Out of the Pocket" on phones. */
   .videos-eyebrow {
     display: none;
   }
 
   .intro {
     max-width: 34em;
-    margin-top: 22px;
+    margin: 22px auto 0;
     font-size: 1.15rem;
   }
 
   .hero-actions {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 14px;
     margin-top: 30px;
   }

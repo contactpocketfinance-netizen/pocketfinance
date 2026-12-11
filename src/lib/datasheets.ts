@@ -31,7 +31,7 @@ export function receiptNumbers(sheets: Datasheet[]): Map<string, number> {
   return new Map(published.map((s, i) => [s.id, i + 1]));
 }
 
-/** The address of each video's receipts page, by YouTube video ID, for the "See receipts" buttons. */
+/** Each video's receipts page, by YouTube video ID, for the receipt tucked into its pocket on the home page. */
 export async function getSourcesPages(): Promise<Map<string, string>> {
   const pages = new Map<string, string>();
   for (const d of await getDatasheets()) {
